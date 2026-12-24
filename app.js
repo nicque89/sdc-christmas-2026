@@ -5,7 +5,7 @@ let state=load();
 let cinemaTimers=[];let cinemaRunToken=0;
 const santaTypes=[{name:"Sneaky Santa",emoji:"🤫🎅",cls:"anim-sneaky"},{name:"Speedy Santa",emoji:"💨🎅",cls:"anim-speedy"},{name:"Snow Slider",emoji:"⛷️🎅",cls:"anim-slide"},{name:"Surprise Santa",emoji:"🎁🎅",cls:"anim-surprise"},{name:"Cheeky Santa",emoji:"😜🎅",cls:"anim-cheeky"},{name:"Santa Spin",emoji:"🌀🎅",cls:"anim-spin"},{name:"Chimney Santa",emoji:"🎅🏠",cls:"anim-chimney"},{name:"Flying Santa",emoji:"🛷🎅",cls:"anim-flying"},{name:"Innocent Santa",emoji:"😇🎅",cls:"anim-innocent"},{name:"Bye Bye Santa",emoji:"👋🎅",cls:"anim-bye"}];
 function rotateDrawPlan(plan,start){if(!Array.isArray(plan)||!plan.length)return [];const n=((Number(start)||0)%plan.length+plan.length)%plan.length;return plan.slice(n).concat(plan.slice(0,n))}
-function load(){try{const saved=JSON.parse(localStorage.getItem(KEY)||"{}");const loaded={...defaultState,...saved};if(loaded.started&&loaded.planValidated&&Array.isArray(loaded.drawPlan)&&loaded.drawPlan.length){if(!Array.isArray(loaded.activeDrawPlan)||loaded.activeDrawPlan.length!==loaded.drawPlan.length)loaded.activeDrawPlan=rotateDrawPlan(loaded.drawPlan,loaded.planStartIndex);loaded.planStartIndex=0;const n=loaded.draws.length;const expected=n?loaded.activeDrawPlan[n-1]?.giverId:loaded.activeDrawPlan[0]?.recipientId;const historyOk=loaded.draws.every((d,i)=>{const step=loaded.activeDrawPlan[i];return step&&d.giverId===step.giverId&&d.recipientId===step.recipientId&&Number(d.unitNo)===Number(step.unitNo)&&Number(d.giftNo)===Number(step.giftNo)});if(!historyOk||!expected|| (loaded.currentRecipientId&&loaded.currentRecipientId!==expected))loaded.planValidated=false;else loaded.currentRecipientId=expected;}return loaded}catch(e){return structuredClone(defaultState)}}
+function load(){try{const saved=JSON.parse(localStorage.getItem(KEY)||"{}");const loaded={...defaultState,...saved};if(loaded.started&&Array.isArray(loaded.drawPlan)&&loaded.drawPlan.length){let plan=Array.isArray(loaded.activeDrawPlan)?loaded.activeDrawPlan:[];if(plan.length!==loaded.drawPlan.length){const first=loaded.firstRecipientId;const start=loaded.drawPlan.findIndex(step=>step.recipientId===first);if(start>=0)plan=rotateDrawPlan(loaded.drawPlan,start)}const n=Array.isArray(loaded.draws)?loaded.draws.length:0;const historyOk=plan.length===loaded.drawPlan.length&&loaded.draws.every((d,i)=>{const step=plan[i];return step&&d.giverId===step.giverId&&d.recipientId===step.recipientId&&Number(d.unitNo)===Number(step.unitNo)&&Number(d.giftNo)===Number(step.giftNo)});if(historyOk){loaded.activeDrawPlan=plan;loaded.planStartIndex=0;loaded.planValidated=true;loaded.currentRecipientId=n<plan.length?plan[n].recipientId:null}else loaded.planValidated=false;}return loaded}catch(e){return structuredClone(defaultState)}}
 function save(){localStorage.setItem(KEY,JSON.stringify(state));renderAll()}
 function id(){return "g"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 function totalGifts(){return state.givers.reduce((n,g)=>n+g.qty,0)}
@@ -183,21 +183,48 @@ function validatePlan(plan){
  }
  return state.givers.every(g=>(out[g.id]||0)===g.qty&&(inc[g.id]||0)===g.qty);
 }
+function reconcileActiveDrawPlan(){
+ // The active plan is the single source of truth. Repair stale cursor fields from it,
+ // but never rewrite a committed draw history.
+ const n=state.draws.length;
+ let plan=Array.isArray(state.activeDrawPlan)?state.activeDrawPlan:[];
+ if(plan.length!==totalGifts()||!validatePlan(plan)){
+  const base=Array.isArray(state.drawPlan)?state.drawPlan:[];
+  if(base.length!==totalGifts()||!validatePlan(base))return {ok:false,reason:"saved plan is missing or invalid"};
+  const first=state.firstRecipientId;
+  const start=base.findIndex(step=>step.recipientId===first);
+  if(start<0)return {ok:false,reason:"first recipient is not present in the saved plan"};
+  plan=rotateDrawPlan(base,start);
+  if(!validatePlan(plan))return {ok:false,reason:"recovered plan failed validation"};
+  state.activeDrawPlan=plan;
+ }
+ if(state.firstRecipientId&&plan[0]?.recipientId!==state.firstRecipientId)return {ok:false,reason:"first picker does not match the first plan entry"};
+ if(n>plan.length)return {ok:false,reason:"draw history is longer than the plan"};
+ for(let i=0;i<n;i++){
+  const expected=plan[i],actual=state.draws[i];
+  if(!expected||!actual||actual.giverId!==expected.giverId||actual.recipientId!==expected.recipientId||Number(actual.unitNo)!==Number(expected.unitNo)||Number(actual.giftNo)!==Number(expected.giftNo))return {ok:false,reason:`saved draw ${i+1} does not match the committed plan`};
+ }
+ const expectedRecipient=n<plan.length?plan[n].recipientId:null;
+ // Recover a stale UI cursor from the already validated plan rather than rejecting a valid draw.
+ if(state.currentRecipientId!==expectedRecipient)state.currentRecipientId=expectedRecipient;
+ state.planValidated=true;
+ return {ok:true,step:plan[n]||null,recipientId:expectedRecipient};
+}
 function eligibleUnits(recipientId){
- const d=state.activeDrawPlan?.[state.draws.length];
- if(!state.planValidated||!validatePlan(state.activeDrawPlan))return [];
- if(!d||d.recipientId!==recipientId)return [];
- if(state.draws.length){const prev=state.draws[state.draws.length-1];if(prev.giverId!==d.recipientId)return []}
- return [{giverId:d.giverId,unitNo:d.unitNo,giftNo:d.giftNo}];
+ const sync=reconcileActiveDrawPlan();
+ if(!sync.ok||!sync.step||sync.step.recipientId!==recipientId)return [];
+ return [{giverId:sync.step.giverId,unitNo:sync.step.unitNo,giftNo:sync.step.giftNo}];
 }
 function performDraw(){
- const recipientId=state.currentRecipientId;
+ const sync=reconcileActiveDrawPlan();
+ if(!sync.ok){showToast("Draw plan error: "+sync.reason+". No gift was committed.");console.error("SDC DRAW PLAN DIAGNOSTIC",{reason:sync.reason,drawCount:state.draws.length,firstRecipientId:state.firstRecipientId,currentRecipientId:state.currentRecipientId,activePlanLength:state.activeDrawPlan?.length,drawPlanLength:state.drawPlan?.length});return}
+ if(!sync.step)return finishDraw();
+ const recipientId=sync.recipientId;
  if(!recipientId)return showToast("Admin must tap to select the first recipient first.");
- if(!state.planValidated||!validatePlan(state.activeDrawPlan)){showToast("Full exchange validation failed. Reset and generate a new valid plan.");return}
  const unit=eligibleUnits(recipientId)[0];
- if(!unit){showToast("Draw plan mismatch. No gift was committed; reset and validate again.");return}
+ if(!unit){showToast("Draw plan error: next plan entry could not be synchronized. No gift was committed.");console.error("SDC DRAW PLAN DIAGNOSTIC",{drawCount:state.draws.length,recipientId,step:state.activeDrawPlan?.[state.draws.length],currentRecipientId:state.currentRecipientId});return}
  const draw={id:id(),seq:state.draws.length+1,recipientId,giverId:unit.giverId,unitNo:unit.unitNo,giftNo:unit.giftNo,createdAt:new Date().toISOString(),animation:null};
- state.draws.push(draw);state.currentRecipientId=unit.giverId;
+ state.draws.push(draw);state.currentRecipientId=state.activeDrawPlan[state.draws.length]?.recipientId||null;
  let anim=pickAnim();draw.animation=anim.name;state.lastAnim=anim.index;save();runAnimation(anim,draw);
 }
 // Animation 01 and 02 are peers: both are randomly shuffled for FIRST and EVERY GIFT draw.
