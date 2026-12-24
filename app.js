@@ -31,7 +31,7 @@ function loadDummyState(){state=makeDummyState();save();syncSetup();renderAll();
 function makeDummy7x10State(){const names=["QC ALPHA","QC BRAVO","QC CHARLIE","QC DELTA","QC ECHO","QC FOXTROT","QC GOLF"],qty=[2,2,2,1,1,1,1];return {...structuredClone(defaultState),givers:names.map((name,i)=>({id:id(),no:i+1,name,qty:qty[i]}))};}
 function loadDummy7x10State(){state=makeDummy7x10State();save();syncSetup();renderAll();}
 $("loadDummyQC").onclick=()=>{if(!confirm("LOAD DUMMY DATA? This replaces the current event data with 10 test givers and 20 gifts."))return;loadDummyState();page("givers");showToast("Dummy dataset loaded: 10 givers / 20 gifts.")};
-function restartDummyTest(){if(!confirm("RESTART DUMMY TEST? Current event data and draw results will be replaced with 10 dummy givers and 20 gifts."))return;loadDummyState();page("draw");showToast("Dummy test restarted from the beginning: 10 givers / 20 gifts.");}
+function restartDummyTest(){if(!confirm("RESTART DUMMY TEST? Current event data and draw results will be replaced with 7 dummy participants and 10 gifts."))return;loadDummy7x10State();page("draw");showToast("Dummy test restarted from the beginning: 7 participants / 10 gifts.");}
 $("restartDummyTest").onclick=restartDummyTest;
 $("restartDummyTestHome").onclick=restartDummyTest;
 $("loadDummy7x10").onclick=()=>{if(!confirm("LOAD DUMMY TEST? Current event data will be replaced with 7 participants and 10 gifts."))return;loadDummy7x10State();page("givers");showToast("Dummy dataset loaded: 7 participants / 10 gifts.")};
@@ -303,28 +303,9 @@ $("backupJson").onclick=()=>download("sdc-christmas-backup.json",JSON.stringify(
 $("restoreJson").onclick=()=>$("restoreFile").click();
 $("restoreFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{let obj=JSON.parse(await f.text());if(!Array.isArray(obj.givers)||!Array.isArray(obj.draws))throw Error();if(!confirm("Replace current app data with this backup?"))return;state={...defaultState,...obj};save();showToast("Backup restored.")}catch(err){showToast("Invalid backup file.")}};
 function download(name,content,type){let blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
-$("adminBadge").onclick=()=>showToast("V1.8.6 admin controls are local and not password-protected.");
+$("adminBadge").onclick=()=>showToast("V1.2 admin controls are local and not password-protected.");
 $("exitDraw").onclick=()=>page("home");
 $("homePauseDraw").onclick=()=>{page("home");showToast(state.started?"Event paused. Progress saved — tap RESUME LIVE DRAW when ready.":"Returned to homepage.")};
 $("resumeLiveDraw").onclick=()=>page("draw");
-// V1.8.6: explicit PWA update checker. A waiting worker is activated only after user action.
-let sdcUpdateRegistration=null;
-function setUpdateStatus(message){const el=$("updateStatus");if(el)el.textContent=message;}
-async function checkForAppUpdate(){
- const btn=$("checkForUpdate");if(btn)btn.disabled=true;setUpdateStatus("Checking for updates…");
- try{
-  if(!("serviceWorker" in navigator)){setUpdateStatus("Automatic updates are not supported in this browser.");return;}
-  const reg=sdcUpdateRegistration||await navigator.serviceWorker.getRegistration("./");
-  if(!reg){setUpdateStatus("App update service is not registered. Reopen the app while online.");return;}
-  sdcUpdateRegistration=reg;
-  if(reg.waiting){setUpdateStatus("Update found. Installing V1.8.6…");reg.waiting.postMessage("SKIP_WAITING");return;}
-  await reg.update();
-  if(reg.waiting){setUpdateStatus("Update found. Installing now…");reg.waiting.postMessage("SKIP_WAITING");return;}
-  setUpdateStatus("You are using the latest available version (V1.8.6).");
- }catch(err){setUpdateStatus("Could not check for updates. Please try again when online.");}
- finally{if(btn)btn.disabled=false;}
-}
-$("checkForUpdate").onclick=checkForAppUpdate;
-if("serviceWorker" in navigator){let sdcReloading=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!sdcReloading){sdcReloading=true;location.reload();}});}
 renderAll();syncSetup();
-if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(reg=>{sdcUpdateRegistration=reg;return reg.update()}).catch(()=>{}));
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(reg=>reg.update()).catch(()=>{}));
