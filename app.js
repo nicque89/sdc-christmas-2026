@@ -55,9 +55,9 @@ function launchCinema(scene,revealFn,duration,onDone){
  scene.style.cssText="display:flex!important;position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;min-height:100vh!important;z-index:999999!important;visibility:visible!important;opacity:1!important;border-radius:0!important;overflow:hidden!important;";
  film.classList.remove("hidden","scroll-opening");filmResult.classList.remove("show");stars.classList.remove("spin");
  const total=Math.max(9400,(Number(duration)||8000)+1400), times=[0,900,1800,2700,3600,4500,5400,6300,7200];
- const captions=["THE CHRISTMAS SACK…","A WHITE GLOVE REACHES IN…","SANTA IS SEARCHING…","ONE GOLDEN SCROLL!","SANTA SNATCHES IT!","SANTA RUNS TOWARD YOU!","A CHRISTMAS MAGIC FLASH!","THE GOLDEN SCROLL OPENS…","THE RESULT IS REVEALED!"];
+ const captions=[];
  const timers=[];
- times.forEach((t,i)=>timers.push(setTimeout(()=>{frame.src=`assets/cinema/frame-${String(i+1).padStart(2,"0")}.webp`;film.style.setProperty("--frame-bg",`url("${frame.src}")`);$("sceneCaption").textContent=captions[i];frame.classList.remove("frame-pop");void frame.offsetWidth;frame.classList.add("frame-pop");if(i===6){stars.classList.add("spin");film.classList.add("scroll-opening");}},t)));
+ times.forEach((t,i)=>timers.push(setTimeout(()=>{frame.src=`assets/cinema/frame-${String(i+1).padStart(2,"0")}.webp`;film.style.setProperty("--frame-bg",`url("${frame.src}")`);frame.classList.remove("frame-pop");void frame.offsetWidth;frame.classList.add("frame-pop");if(i===6){stars.classList.add("spin");film.classList.add("scroll-opening");}},t)));
  timers.push(setTimeout(()=>{revealFn();$("filmRecipient").textContent=$("scrollReceiver").textContent;$("filmGiver").textContent=$("scrollGiver").textContent;filmResult.classList.add("show");},total-1050));
  timers.push(setTimeout(()=>{scene.className="steal-scene";scene.style.cssText="";film.classList.add("hidden");film.classList.remove("scroll-opening");stars.classList.remove("spin");document.body.classList.remove("santa-animation-active");onDone();},total));
 }
