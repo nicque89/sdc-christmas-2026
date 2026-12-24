@@ -384,3 +384,8 @@ body.first-recipient-ready .draw-button{z-index:10!important;box-shadow:0 0 0 1p
 @keyframes giftBob{50%{translate:0 -13px;rotate:4deg}}@keyframes santaWelcome{0%,100%{translate:-50% 7px;rotate:-2deg}50%{translate:-50% -12px;rotate:2deg}}
 @keyframes orbitDrift{to{letter-spacing:1.3em;opacity:.45}}@keyframes snowFall{to{transform:translateY(28%)}}@keyframes adminPulse{50%{filter:brightness(1.13);box-shadow:0 0 0 2px #f7d88b,0 0 38px #e9c36c99,0 10px 0 #681b28!important}}
 @media(prefers-reduced-motion:reduce){.grand-opening *{animation:none!important}}
+
+/* V1.7E — distinguish first-picker announcement from a normal gift draw */
+#resultPanel.first-picker-result .scroll-person:first-of-type{margin-top:clamp(18px,4vh,34px)}
+#resultPanel.first-picker-result .scroll-giftno{font-size:clamp(24px,7vw,42px);line-height:1.12;padding:18px 8px;color:#174638;letter-spacing:.04em}
+#resultPanel.first-picker-result .scroll-next{display:none!important}
