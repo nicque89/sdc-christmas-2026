@@ -40,16 +40,19 @@ function runFirstRecipientAnimation(recipientId){
 }
 function setScrollResult(receiver,giver,no){$("scrollReceiver").textContent=String(receiver||"").toUpperCase();$("scrollGiver").textContent=String(giver||"").toUpperCase();$("scrollGiftNo").textContent=no?"GIFT NO. "+String(no).padStart(3,"0"):"";}
 function launchCinema(scene,revealFn,duration,onDone){
- const variation=0; // V1.6A: Classic Santa Reveal only; additional variations will be added after approval.
- document.body.classList.add("santa-animation-active","draw-mode");scene.className="steal-scene variation-"+variation;
+ const film=$("cinemaFilm"),frame=$("cinemaFrame"),stars=$("filmStars"),filmResult=$("filmResult");
+ document.body.classList.add("santa-animation-active","draw-mode");
+ scene.className="steal-scene active";
  scene.style.cssText="display:flex!important;position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;min-height:100vh!important;z-index:999999!important;visibility:visible!important;opacity:1!important;border-radius:0!important;overflow:hidden!important;";
- void scene.offsetWidth;scene.classList.add("active");
- const steps=[[180,"sneak"],[1050,"reach"],[2200,"search"],[3900,"steal"],[5050,"run"]];
- steps.forEach(([t,c])=>setTimeout(()=>scene.classList.add(c),t));
- setTimeout(()=>{revealFn();scene.classList.add("scroll-open");},duration-900);
- setTimeout(()=>{$("cinemaFlash").classList.add("flash-on");},duration-350);
- setTimeout(()=>{scene.className="steal-scene";scene.style.cssText="";document.body.classList.remove("santa-animation-active");onDone();},duration);
+ film.classList.remove("hidden","scroll-opening");filmResult.classList.remove("show");stars.classList.remove("spin");
+ const total=Math.max(8200,Number(duration)||8200), times=[0,1050,2100,3150,4200,5250,6300];
+ const captions=["THE CHRISTMAS SACK…","A WHITE GLOVE REACHES IN…","SANTA IS SEARCHING…","ONE GOLDEN SCROLL!","SANTA SNATCHES IT!","SANTA RUNS TOWARD YOU!","A CHRISTMAS MAGIC FLASH!"];
+ const timers=[];
+ times.forEach((t,i)=>timers.push(setTimeout(()=>{frame.src=`assets/cinema/frame-${String(i+1).padStart(2,"0")}.webp`;$("sceneCaption").textContent=captions[i];frame.classList.remove("frame-pop");void frame.offsetWidth;frame.classList.add("frame-pop");if(i===6){stars.classList.add("spin");film.classList.add("scroll-opening");}},t)));
+ timers.push(setTimeout(()=>{revealFn();$("filmRecipient").textContent=$("scrollReceiver").textContent;$("filmGiver").textContent=$("scrollGiver").textContent;filmResult.classList.add("show");},total-900));
+ timers.push(setTimeout(()=>{scene.className="steal-scene";scene.style.cssText="";film.classList.add("hidden");film.classList.remove("scroll-opening");stars.classList.remove("spin");document.body.classList.remove("santa-animation-active");onDone();},total));
 }
+
 function giftUnits(){let units=[],giftNo=0;for(const g of state.givers){for(let i=1;i<=g.qty;i++){giftNo++;let used=state.draws.some(d=>d.giverId===g.id&&d.unitNo===i);if(!used)units.push({giverId:g.id,unitNo:i,giftNo})}}return units}
 function giftNoFor(giverId,unitNo){let n=0;for(const g of state.givers){for(let i=1;i<=g.qty;i++){n++;if(g.id===giverId&&i===unitNo)return n}}return 0}
 function pairUsed(giverId,recipientId){return state.draws.some(d=>d.giverId===giverId&&d.recipientId===recipientId)}
