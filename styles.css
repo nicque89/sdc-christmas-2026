@@ -315,3 +315,36 @@ body.draw-mode #drawAction{position:fixed;z-index:19;bottom:calc(var(--sdc-safe-
 body.draw-mode .result-panel #resultRecipient,body.draw-mode .result-panel #resultGiver{font-size:clamp(36px,9.3vw,66px)!important;line-height:1.02!important}
 body.draw-mode .result-panel #resultUnit{font-size:clamp(36px,9.3vw,66px)!important;line-height:1.02!important}
 @media(max-height:700px){body.draw-mode .result-panel #resultRecipient,body.draw-mode .result-panel #resultGiver,body.draw-mode .result-panel #resultUnit{font-size:clamp(30px,7.4vh,50px)!important}}
+
+
+/* V1.7C: clearer result actions, remaining count, and persistent pause control */
+body.draw-mode #homePauseDraw{
+  position:fixed!important;top:calc(env(safe-area-inset-top,0px) + 12px)!important;
+  left:14px!important;z-index:1000002!important;display:inline-flex!important;
+  align-items:center;justify-content:center;min-height:42px;padding:9px 14px;
+  border:1px solid #e8cc83;border-radius:999px;background:#10382dcc;
+  color:#fff5d6;font-size:11px;font-weight:900;letter-spacing:.04em;
+  box-shadow:0 4px 16px #0004;backdrop-filter:blur(8px)
+}
+body.draw-mode #exitDraw{display:flex!important;position:fixed!important;top:calc(env(safe-area-inset-top,0px) + 12px)!important;right:14px!important;z-index:1000002!important;width:42px;height:42px;align-items:center;justify-content:center;border:1px solid #e8cc83;border-radius:50%;background:#10382dcc;color:#fff5d6;font-size:20px}
+body.draw-mode #drawAction{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  min-height:68px;padding:9px 18px 8px;line-height:1.12;white-space:normal
+}
+#drawAction .draw-button-main{display:block;font-size:clamp(13px,3.6vw,18px);font-weight:900}
+#drawAction #remainingGiftLabel{display:block;font-size:10px;font-weight:800;letter-spacing:.13em;color:#ffe5a6;line-height:1.2}
+.next-giver-action-prompt{
+  position:fixed;z-index:1000001;left:50%;transform:translateX(-50%);
+  bottom:calc(var(--sdc-safe-bottom) + 95px);width:min(90vw,470px);
+  padding:9px 12px;text-align:center;border-radius:12px;
+  background:#fff0c8;color:#872934;border:1px solid #c69a4d;
+  font:900 clamp(10px,2.8vw,14px)/1.3 system-ui,sans-serif;letter-spacing:.055em;
+  box-shadow:0 5px 18px #5c261c25
+}
+.scroll-heading{font-size:clamp(13px,3.4vw,19px)!important;line-height:1.45!important;letter-spacing:.16em!important}
+#resultPanel .scroll-next{display:none!important}
+body.draw-mode .result-panel{padding-bottom:20px}
+@media(max-height:720px){
+ body.draw-mode #drawAction{bottom:calc(var(--sdc-safe-bottom) + 12px);min-height:60px}
+ .next-giver-action-prompt{bottom:calc(var(--sdc-safe-bottom) + 82px)}
+}
