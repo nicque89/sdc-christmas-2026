@@ -54,10 +54,18 @@
 - This is a CSS/SVG hybrid animation using the bundled Santa artwork; it is not a generated full-motion 3D video.
 
 
-## V1.7A update
+## V1.7B update
 - Redesigned the final result as a decorative vertical parchment scroll with rolled ends.
 - Recipient and Giver names use matching prominent type sizes; Gift Number is enlarged.
 - The next-action prompt names the next participant who must tap.
 - Added the missing cinematic frame overlay required by the animation controller.
-- Service worker cache version bumped to v1-7a; all nine cinema frames are precached. Navigation, JS and CSS use network-first updates with cache fallback.
+- Service worker cache version bumped to v1-7b; all nine cinema frames are precached. Navigation, JS and CSS use network-first updates with cache fallback.
 - Existing localStorage key `sdc_christmas_v1` is preserved.
+
+
+## V1.7B update
+- Recipient, Giver and Gift Number are given equal visual prominence on the result scroll.
+- Draw screen includes HOME / PAUSE; event state and saved results remain stored, with RESUME LIVE DRAW on Home.
+- RESET DRAW (KEEP GIVERS) is available from Home and Draw admin controls.
+- CLEAR ALL DATA is an admin-confirmed full reset, including after the event has started.
+- Service worker cache key bumped to sdc-christmas-v1-7b.

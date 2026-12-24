@@ -209,7 +209,8 @@ body.draw-mode .result-person{width:min(100%,900px);padding:clamp(15px,2.8vh,28p
 body.draw-mode .result-person span{font-size:clamp(14px,3.5vw,22px);letter-spacing:2.5px;color:#8d6829;}
 body.draw-mode .result-person strong{font:900 clamp(38px,10vw,82px)/1.04 Oswald,system-ui,sans-serif;color:#123c2d;margin-top:8px;overflow-wrap:anywhere;}
 body.draw-mode .result-person.giver strong{color:#a52e35;}
-body.draw-mode .result-panel #resultUnit{font-size:clamp(12px,2.8vw,16px);font-weight:800;color:#6f5427;letter-spacing:2px;}
+body.draw-mode .result-panel #resultUnit{font:1000 clamp(36px,9.3vw,66px)/1.02 Oswald,system-ui,sans-serif!important;font-weight:1000;color:#173c2e;letter-spacing:.04em;padding:14px 6px;}
+body.draw-mode .result-panel #resultRecipient,body.draw-mode .result-panel #resultGiver{font:1000 clamp(36px,9.3vw,66px)/1.02 Oswald,system-ui,sans-serif!important;font-weight:1000!important;color:#922d35!important;letter-spacing:.015em!important;margin:0!important;padding:0!important;border:0!important;text-shadow:0 2px #fff4d4;}
 body.draw-mode .result-panel #resultNo{display:none!important;}
 body.draw-mode #drawAction{position:fixed;z-index:19;bottom:calc(var(--sdc-safe-bottom) + 18px);left:50%;transform:translateX(-50%);width:min(82vw,330px);min-width:0;min-height:52px;padding:12px 20px;font-size:clamp(14px,3.8vw,18px);border-radius:15px;white-space:normal;}
 body.draw-mode #resetTapTest{display:none!important;}
@@ -305,3 +306,12 @@ body.draw-mode #drawAction{position:fixed;z-index:19;bottom:calc(var(--sdc-safe-
 .cinema-film.scroll-opening:after{content:"";position:absolute;left:7%;right:7%;top:7%;bottom:7%;border-radius:30px;background:linear-gradient(100deg,#d7b66e,#fff2c9 12%,#fff9e9 50%,#d7b66e);border:5px solid #e4bf69;box-shadow:0 0 50px #ffe6a8;opacity:0;animation:scrollCardIn .9s .2s ease-out forwards;z-index:1}.cinema-film.scroll-opening .film-result{z-index:2;top:12%;bottom:12%;justify-content:center;background:transparent;border:0;box-shadow:none;border-radius:0}
 @media(max-height:700px){.scroll-body{min-height:58vh;gap:9px;padding:18px}.scroll-person strong{font-size:clamp(29px,7.5vw,48px)}.scroll-roll{height:25px}}
 @media(prefers-reduced-motion:reduce){.cinema-film>img.frame-pop,.film-stars.spin,.film-result.show{animation-duration:.01ms}}
+
+
+/* V1.7B — ADMIN RESET, PAUSE/RESUME, BALANCED SCROLL HIERARCHY */
+.home-live-controls{display:grid;grid-template-columns:1fr;gap:9px;margin-top:12px}
+.home-live-controls button{width:100%;min-height:46px;border-radius:12px;font-weight:900}
+.home-pause-draw{position:absolute;z-index:13;top:calc(var(--sdc-safe-top) + 12px);left:14px;border:1px solid #e4cc8a;background:#ffffff18;color:#fff;border-radius:999px;min-height:40px;padding:8px 13px;font-size:11px;font-weight:900;letter-spacing:.04em;box-shadow:0 4px 15px #0002}
+body.draw-mode .result-panel #resultRecipient,body.draw-mode .result-panel #resultGiver{font-size:clamp(36px,9.3vw,66px)!important;line-height:1.02!important}
+body.draw-mode .result-panel #resultUnit{font-size:clamp(36px,9.3vw,66px)!important;line-height:1.02!important}
+@media(max-height:700px){body.draw-mode .result-panel #resultRecipient,body.draw-mode .result-panel #resultGiver,body.draw-mode .result-panel #resultUnit{font-size:clamp(30px,7.4vh,50px)!important}}
