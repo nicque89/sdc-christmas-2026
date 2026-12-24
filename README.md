@@ -1,4 +1,4 @@
-# SDC Christmas 2026 – Gift Exchange (V1)
+# SDC Christmas 2026 – Gift Exchange (V1.1)
 
 ## What's included
 - Standalone mobile-first Progressive Web App (PWA)
@@ -17,7 +17,7 @@
 - Data is stored in this browser/device only (localStorage).
 - No cloud database, account login, multi-device synchronization or remote admin access yet.
 - Admin controls are not password-protected.
-- V1 draw engine may reach a dead-end if the remaining gift pool has no eligible giver for the current recipient. The app stops rather than silently re-draw or alter a locked result. Admin should review remaining gift pool and use a planned V1.1 recovery workflow.
+- The draw chain can still reach a dead-end if no eligible gift giver remains for the current recipient. The app stops rather than silently re-drawing or changing a locked result; test the full sequence with dummy names before the event.
 - Santa animation uses lightweight CSS/emoji character motion, not 10 individually rendered 3D video clips. This keeps the app light.
 
 ## Deploy with GitHub Pages
@@ -35,5 +35,12 @@
 - Do not clear Safari website data.
 - Export CSV and JSON after the event.
 
-## Next recommended version
-V1.1 should add: dead-end-safe assignment validation, admin PIN, cloud database and live sync across devices, controlled admin correction/audit log, and dedicated true 3D Santa assets.
+## Future enhancements
+Possible later improvements: dead-end-safe assignment validation, admin PIN, cloud database and live sync across devices, controlled admin correction/audit log, and dedicated rendered Santa video assets.
+
+## V1.1 fixes
+- Each physical gift now receives a unique sequential gift number (e.g. quantity 3 = 001–003).
+- Gift number is shown in the giver list, draw reveal, remaining gift pool, CSV export, and final results.
+- Live draw now plays a staged hand-to-sack, paper-lift, Santa-steals-and-runs sequence with 10 randomized Santa escape variations and a white flash before reveal.
+- Draw screen switches to an immersive full-screen layout with an exit control.
+- Service worker cache version bumped to prevent stale V1 assets from persisting.
