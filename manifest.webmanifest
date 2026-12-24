@@ -1,12 +1,11 @@
 {
-  "name": "SDC Christmas 2026 \u2013 Gift Exchange",
+  "name": "SDC Christmas 2026 Gift Exchange",
   "short_name": "SDC Christmas",
-  "description": "Sabah Diecast Club Christmas Gift Exchange",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#102a23",
-  "theme_color": "#102a23",
+  "background_color": "#07152d",
+  "theme_color": "#0b1b36",
   "icons": [
     {
       "src": "assets/sdc-christmas-icon-192.png",

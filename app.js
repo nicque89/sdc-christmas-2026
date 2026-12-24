@@ -1,6 +1,6 @@
 const KEY="sdc_christmas_v1";
 const $=id=>document.getElementById(id);
-const defaultState={eventName:"SDC CHRISTMAS 2026",eventDate:"",duration:8,sound:"on",noRepeatAnim:true,noReciprocal:false,givers:[],draws:[],started:false,currentRecipientId:null,lastAnim:-1,firstRecipientId:null};
+const defaultState={eventName:"SDC CHRISTMAS 2026",eventDate:"",duration:8,sound:"on",noRepeatAnim:true,noReciprocal:true,givers:[],draws:[],started:false,currentRecipientId:null,lastAnim:-1,firstRecipientId:null,drawPlan:[],planStartIndex:0,planValidated:false};
 let state=load();
 let cinemaTimers=[];
 const santaTypes=[{name:"Sneaky Santa",emoji:"🤫🎅",cls:"anim-sneaky"},{name:"Speedy Santa",emoji:"💨🎅",cls:"anim-speedy"},{name:"Snow Slider",emoji:"⛷️🎅",cls:"anim-slide"},{name:"Surprise Santa",emoji:"🎁🎅",cls:"anim-surprise"},{name:"Cheeky Santa",emoji:"😜🎅",cls:"anim-cheeky"},{name:"Santa Spin",emoji:"🌀🎅",cls:"anim-spin"},{name:"Chimney Santa",emoji:"🎅🏠",cls:"anim-chimney"},{name:"Flying Santa",emoji:"🛷🎅",cls:"anim-flying"},{name:"Innocent Santa",emoji:"😇🎅",cls:"anim-innocent"},{name:"Bye Bye Santa",emoji:"👋🎅",cls:"anim-bye"}];
@@ -19,7 +19,7 @@ $("addGiver").onclick=()=>{let name=$("giverName").value.trim(),qty=Math.floor(+
 $("clearGivers").onclick=()=>{if(!confirm("CLEAR ALL DATA? This permanently removes every giver, gift quantity, draw result and event progress from this device. Export a backup first if needed."))return;localStorage.removeItem(KEY);state=structuredClone(defaultState);save();syncSetup();page("home");showToast("All event data cleared. Fresh event ready.")};
 $("saveSetup").onclick=()=>{if(state.started)return showToast("Event settings are locked after the first recipient draw.");state.eventName=$("eventName").value.trim()||"SDC CHRISTMAS 2026";state.eventDate=$("eventDate").value;state.duration=+$("duration").value;state.sound=$("sound").value;state.noRepeatAnim=$("noRepeatAnim").checked;state.noReciprocal=$("noReciprocal").checked;save();showToast("Settings saved.")};
 $("nextStart").onclick=()=>{if(!state.givers.length)return showToast("Add gift givers first.");if(state.started){if(!confirm("Reset draw results only? Giver registrations will be kept."))return;resetDrawOnly();showToast("Draw reset. Giver list retained.");return;}if(totalGifts()<2)return showToast("At least 2 gift units are required.");if(state.givers.length<2)return showToast("At least 2 different participants are required.");startFirstRecipientDraw()};
-function resetDrawOnly(){state.draws=[];state.started=false;state.currentRecipientId=null;state.firstRecipientId=null;state.lastAnim=-1;save();}
+function resetDrawOnly(){state.draws=[];state.started=false;state.currentRecipientId=null;state.firstRecipientId=null;state.lastAnim=-1;state.drawPlan=[];state.planStartIndex=0;state.planValidated=false;save();}
 function confirmResetDraw(){if(!confirm("RESET DRAW? All saved draw results and current chain progress will be cleared. Givers, gift quantities and event settings will stay."))return;resetDrawOnly();$("resultPanel").classList.add("hidden");$("santaEmoji").classList.remove("hidden");page("draw");showToast("Draw reset. Givers retained. Ready from the beginning.")}
 $("resetDraw").onclick=confirmResetDraw;
 $("resetDrawHome").onclick=confirmResetDraw;
@@ -36,10 +36,18 @@ $("drawAction").onclick=()=>{if(!state.started){$("nextStart").click();return}if
 $("resetTapTest").onclick=()=>{if(!confirm("RESET TAP TEST? This clears only draw results and returns to first recipient pick. Gift giver names and quantities stay for dummy testing."))return;resetDrawOnly();$("resultPanel").classList.add("hidden");$("santaEmoji").classList.remove("hidden");renderAll();page("draw");showToast("Tap test reset. Dummy giver list retained.");};
 $("skipAnimation").onclick=()=>{if(!state.draws.length)return showToast("No saved result to reveal.");showSavedResult(state.draws[state.draws.length-1])};
 function pick(arr){return arr[Math.floor(Math.random()*arr.length)]}
-function startFirstRecipientDraw(){if(state.givers.length<2||totalGifts()<2)return showToast("At least 2 people and 2 gift units are required.");document.body.classList.remove("first-recipient-ready");state.started=true;state.firstRecipientId=pick(state.givers.map(g=>g.id));state.currentRecipientId=state.firstRecipientId;save();runFirstRecipientAnimation(state.firstRecipientId)}
+function startFirstRecipientDraw(){
+ if(state.givers.length<3||totalGifts()<3)return showToast("At least 3 participants and 3 gift units are required for a no-reciprocal closed exchange.");
+ const plan=buildValidatedPlan();
+ if(!plan){showToast("No valid full gift-exchange arrangement exists for these quantities. Adjust giver quantities before starting.");return}
+ state.drawPlan=plan;state.planValidated=true;
+ const start=Math.floor(Math.random()*plan.length);state.planStartIndex=start;
+ state.firstRecipientId=plan[start].giverId;state.currentRecipientId=state.firstRecipientId;
+ document.body.classList.remove("first-recipient-ready");state.started=true;save();runFirstRecipientAnimation(state.firstRecipientId)
+}
 function runFirstRecipientAnimation(recipientId){
  const scene=$("stealScene"),btn=$("drawAction");
- const anim=pickAnim(); state.lastAnim=anim.index; save();btn.disabled=true;updateDrawActionLabel("SANTA IS PICKING…");
+ const anim=pickAnimationFor("first"); state.lastAnim=anim.index; save();btn.disabled=true;updateDrawActionLabel("SANTA IS PICKING…");
  $("resultPanel").classList.add("hidden");$("nextGiverActionPrompt").classList.add("hidden");$("drawStatus").textContent="FIRST RECIPIENT DRAW";$("recipientName").textContent="WHO WILL START?";
  $("drawHint").textContent="Santa is sneaking in to steal the name scroll…";$("sceneCaption").textContent="WHO WILL BE THE FIRST RECIPIENT?";
  setScrollResult("FIRST RECIPIENT", "", "");
@@ -95,25 +103,108 @@ function launchCinema(scene,revealFn,duration,onDone,mode="gift"){
  },total));
 }
 
-function giftUnits(){let units=[],giftNo=0;for(const g of state.givers){for(let i=1;i<=g.qty;i++){giftNo++;let used=state.draws.some(d=>d.giverId===g.id&&d.unitNo===i);if(!used)units.push({giverId:g.id,unitNo:i,giftNo})}}return units}
-function giftNoFor(giverId,unitNo){let n=0;for(const g of state.givers){for(let i=1;i<=g.qty;i++){n++;if(g.id===giverId&&i===unitNo)return n}}return 0}
+function giftUnits(){
+ let units=[],giftNo=0;
+ for(const g of state.givers)for(let i=1;i<=g.qty;i++){giftNo++;const used=state.draws.some(d=>d.giverId===g.id&&d.unitNo===i);if(!used)units.push({giverId:g.id,unitNo:i,giftNo})}
+ return units
+}
+function giftNoFor(giverId,unitNo){let n=0;for(const g of state.givers)for(let i=1;i<=g.qty;i++){n++;if(g.id===giverId&&i===unitNo)return n}return 0}
 function pairUsed(giverId,recipientId){return state.draws.some(d=>d.giverId===giverId&&d.recipientId===recipientId)}
 function reversePairUsed(giverId,recipientId){return state.draws.some(d=>d.giverId===recipientId&&d.recipientId===giverId)}
-function eligibleUnits(recipientId){let units=giftUnits().filter(u=>u.giverId!==recipientId&&!pairUsed(u.giverId,recipientId));if(state.noReciprocal){const strict=units.filter(u=>!reversePairUsed(u.giverId,recipientId));if(strict.length)units=strict;}return units}
+function shuffled(a){const x=[...a];for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]]}return x}
+function buildValidatedPlan(){
+ const people=state.givers.filter(g=>g.qty>0), total=totalGifts();
+ if(people.length<3||total<3||people.some(g=>g.qty>people.length-1))return null;
+ const counts=Object.fromEntries(people.map(g=>[g.id,g.qty]));
+ // Build a closed circular sequence. Each participant appears exactly qty times.
+ // Consecutive entries are giver -> recipient; forbids self, reciprocal A-B-A,
+ // and repeated directed giver/recipient pairs.
+ const seq=[],remaining={...counts},edgeCounts=new Map();
+ function dfs(){
+  if(seq.length===total){
+   const first=seq[0],last=seq[seq.length-1],penultimate=seq[seq.length-2];
+   if(last===first||penultimate===first)return false;
+   const closing=last+"→"+first;
+   if(edgeCounts.has(closing))return false;
+   // closing reverse must not already exist
+   if(edgeCounts.has(first+"→"+last))return false;
+   return true;
+  }
+  const candidates=shuffled(people.filter(g=>remaining[g.id]>0)).sort(()=>Math.random()-.5);
+  for(const g of candidates){
+   const id=g.id, prev=seq[seq.length-1], prev2=seq[seq.length-2];
+   if(prev===id)continue;
+   if(prev2===id)continue;
+   const edge=prev?prev+"→"+id:null;
+   if(edge&&edgeCounts.has(edge))continue;
+   if(edge&&edgeCounts.has(id+"→"+prev))continue;
+   seq.push(id);remaining[id]--;
+   if(edge)edgeCounts.set(edge,1);
+   if(dfs())return true;
+   if(edge)edgeCounts.delete(edge);
+   remaining[id]++;seq.pop();
+  }
+  return false;
+ }
+ if(!dfs())return null;
+ // Validate the circular edge list and assign each giver's gift units in order.
+ const usedUnit=Object.fromEntries(people.map(g=>[g.id,0]));
+ const plan=[];
+ for(let i=0;i<seq.length;i++){
+  const recipientId=seq[i],giverId=seq[(i+1)%seq.length];
+  if(giverId===recipientId||plan.some(d=>d.giverId===recipientId&&d.recipientId===giverId)||plan.some(d=>d.giverId===giverId&&d.recipientId===recipientId))return null;
+  const unitNo=++usedUnit[giverId];
+  plan.push({giverId,recipientId,unitNo,giftNo:giftNoFor(giverId,unitNo)});
+ }
+ const out=Object.fromEntries(people.map(g=>[g.id,0])),inc={...out};
+ for(const d of plan){out[d.giverId]++;inc[d.recipientId]++}
+ if(people.some(g=>out[g.id]!==g.qty||inc[g.id]!==g.qty))return null;
+ return plan;
+}
+function validatePlan(plan){
+ if(!Array.isArray(plan)||plan.length!==totalGifts())return false;
+ const usedNos=new Set(),out={},inc={};
+ for(const d of plan){
+  if(!d||d.giverId===d.recipientId||!state.givers.some(g=>g.id===d.giverId)||!state.givers.some(g=>g.id===d.recipientId))return false;
+  const no=Number(d.giftNo);if(!no||usedNos.has(no))return false;usedNos.add(no);
+  out[d.giverId]=(out[d.giverId]||0)+1;inc[d.recipientId]=(inc[d.recipientId]||0)+1;
+ }
+ for(let i=0;i<plan.length;i++){
+  const a=plan[i],b=plan.find(x=>x.giverId===a.recipientId&&x.recipientId===a.giverId);
+  if(b)return false;
+  if(plan.slice(i+1).some(x=>x.giverId===a.giverId&&x.recipientId===a.recipientId))return false;
+ }
+ return state.givers.every(g=>(out[g.id]||0)===g.qty&&(inc[g.id]||0)===g.qty);
+}
+function eligibleUnits(recipientId){
+ const nextIndex=state.draws.length;
+ const d=state.drawPlan?.[nextIndex];
+ if(!state.planValidated||!validatePlan(state.drawPlan))return [];
+ if(!d||d.recipientId!==recipientId)return [];
+ return [{giverId:d.giverId,unitNo:d.unitNo,giftNo:d.giftNo}];
+}
 function performDraw(){
  const recipientId=state.currentRecipientId;
  if(!recipientId)return showToast("Admin must tap to select the first recipient first.");
- let eligible=eligibleUnits(recipientId);
- if(!eligible.length){showToast("No valid gift remains for this recipient. Admin needs to resolve the chain.");$("drawHint").textContent="No eligible gift unit for this recipient. Admin intervention required.";return}
- const unit=pick(eligible);
- // Lock the real result immediately, before the animation begins.
+ if(!state.planValidated||!validatePlan(state.drawPlan)){showToast("Full exchange validation failed. Reset and generate a new valid plan.");return}
+ const unit=eligibleUnits(recipientId)[0];
+ if(!unit){showToast("Draw plan mismatch. No gift was committed; reset and validate again.");return}
  const draw={id:id(),seq:state.draws.length+1,recipientId,giverId:unit.giverId,unitNo:unit.unitNo,giftNo:unit.giftNo,createdAt:new Date().toISOString(),animation:null};
- state.draws.push(draw);
- state.currentRecipientId=unit.giverId;
- let anim=pickAnim();draw.animation=anim.name;state.lastAnim=anim.index;save();
- runAnimation(anim,draw);
+ state.draws.push(draw);state.currentRecipientId=unit.giverId;
+ let anim=pickAnim();draw.animation=anim.name;state.lastAnim=anim.index;save();runAnimation(anim,draw);
 }
-function pickAnim(){return {...santaTypes[0],index:0,name:"Classic Santa Reveal"}}
+// Animation registry: only sequences with complete, verified assets are eligible.
+// V1.8.1 ships the verified Classic Santa cinema sequence; placeholder style labels are not treated as separate animations.
+const animationRegistry=[{id:"classic-santa-cinema",name:"Classic Santa Reveal",index:0,triggers:["first","gift"],assets:Array.from({length:9},(_,i)=>`assets/cinema/frame-${String(i+1).padStart(2,"0")}.webp`)}];
+let animationBag=[];
+function pickAnimationFor(trigger){
+ const available=animationRegistry.filter(a=>a.triggers.includes(trigger));
+ if(!available.length)return {...santaTypes[0],index:0,name:"Classic Santa Reveal"};
+ if(!animationBag.length)animationBag=shuffled(available);
+ const chosen=animationBag.pop();
+ return {...chosen,index:chosen.index};
+}
+function pickAnim(){return pickAnimationFor("gift")}
 function runAnimation(anim,draw){
  const btn=$("drawAction"),scene=$("stealScene");btn.disabled=true;updateDrawActionLabel("SANTA IS STEALING THE SCROLL…");
  $("resultPanel").classList.add("hidden");$("drawStatus").textContent="SANTA STOLE THE SCROLL!";$("santaEmoji").classList.add("hidden");
