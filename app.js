@@ -2,6 +2,7 @@ const KEY="sdc_christmas_v1";
 const $=id=>document.getElementById(id);
 const defaultState={eventName:"SDC CHRISTMAS 2026",eventDate:"",duration:8,sound:"on",noRepeatAnim:true,noReciprocal:false,givers:[],draws:[],started:false,currentRecipientId:null,lastAnim:-1,firstRecipientId:null};
 let state=load();
+let cinemaTimers=[];
 const santaTypes=[{name:"Sneaky Santa",emoji:"🤫🎅",cls:"anim-sneaky"},{name:"Speedy Santa",emoji:"💨🎅",cls:"anim-speedy"},{name:"Snow Slider",emoji:"⛷️🎅",cls:"anim-slide"},{name:"Surprise Santa",emoji:"🎁🎅",cls:"anim-surprise"},{name:"Cheeky Santa",emoji:"😜🎅",cls:"anim-cheeky"},{name:"Santa Spin",emoji:"🌀🎅",cls:"anim-spin"},{name:"Chimney Santa",emoji:"🎅🏠",cls:"anim-chimney"},{name:"Flying Santa",emoji:"🛷🎅",cls:"anim-flying"},{name:"Innocent Santa",emoji:"😇🎅",cls:"anim-innocent"},{name:"Bye Bye Santa",emoji:"👋🎅",cls:"anim-bye"}];
 function load(){try{return {...defaultState,...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch(e){return structuredClone(defaultState)}}
 function save(){localStorage.setItem(KEY,JSON.stringify(state));renderAll()}
@@ -12,7 +13,7 @@ function remainingUnits(){return Math.max(0,totalGifts()-drawnCount())}
 function updateDrawActionLabel(main){const b=$("drawAction");const label=$("remainingGiftLabel");const mainEl=b.querySelector(".draw-button-main");if(mainEl)mainEl.textContent=main||b.dataset.main||"🎁 TAP YOUR GIFT";if(label)label.textContent=(!state.draws.length ? "TOTAL OF "+totalGifts()+" GIFTS" : "REMAINING "+remainingUnits()+" GIFTS");}
 function giverName(gid){return state.givers.find(g=>g.id===gid)?.name||"Unknown"}
 function showToast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2400)}
-function page(name){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("selected",b.dataset.page===name));document.body.classList.toggle("draw-mode",name==="draw");window.scrollTo({top:0,behavior:"smooth"});if(name==="draw"){if(state.draws.length)showSavedResult(state.draws[state.draws.length-1]);else renderDraw()}if(name==="results")renderResults();if(name==="home")renderHome()}
+function page(name){if(name!=="draw"&&document.body.classList.contains("santa-animation-active"))cancelCinema();document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("selected",b.dataset.page===name));document.body.classList.toggle("draw-mode",name==="draw");window.scrollTo({top:0,behavior:"smooth"});if(name==="draw"){if(state.draws.length)showSavedResult(state.draws[state.draws.length-1]);else renderDraw()}if(name==="results")renderResults();if(name==="home")renderHome()}
 document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>page(b.dataset.page)));
 $("addGiver").onclick=()=>{let name=$("giverName").value.trim(),qty=Math.floor(+$("giverQty").value);if(!name)return showToast("Enter a contributor name.");if(!Number.isFinite(qty)||qty<1||qty>30)return showToast("Quantity must be 1–30.");if(state.givers.some(g=>g.name.toLowerCase()===name.toLowerCase()))return showToast("This name is already registered.");state.givers.push({id:id(),no:Math.max(0,...state.givers.map(g=>Number(g.no)||0))+1,name,qty});$("giverName").value="";$("giverQty").value="1";save();showToast("Gift giver added.")};
 $("clearGivers").onclick=()=>{if(!confirm("CLEAR ALL DATA? This permanently removes every giver, gift quantity, draw result and event progress from this device. Export a backup first if needed."))return;localStorage.removeItem(KEY);state=structuredClone(defaultState);save();syncSetup();page("home");showToast("All event data cleared. Fresh event ready.")};
@@ -45,21 +46,53 @@ function runFirstRecipientAnimation(recipientId){
  launchCinema(scene,()=>{ $("scrollReceiver").textContent=giverName(recipientId).toUpperCase();$("scrollGiver").textContent="FIRST PICK";$("scrollGiftNo").textContent="LET'S BEGIN!";scene.classList.add("scroll-open"); },6200,()=>{
   scene.className="steal-scene";scene.style.cssText="";document.body.classList.remove("santa-animation-active");
   $("drawStatus").textContent="FIRST PICKER SELECTED";$("recipientName").textContent=giverName(recipientId);$("resultRecipientLabel").textContent="🎁 FIRST PICKER";$("resultRecipient").textContent=giverName(recipientId);$("resultGiverBlock").classList.add("hidden");$("resultDivider").classList.add("hidden");$("resultUnit").textContent="YOU'RE FIRST IN LINE!";$("resultNo").textContent="FIRST PICKER";$("resultPanel").classList.add("first-picker-result");$("resultPanel").classList.remove("hidden");$("drawHint").textContent="Pass the phone to "+giverName(recipientId)+". They are first to pick a gift.";$("nextGiverPrompt").classList.add("hidden");$("nextGiverActionPrompt").classList.add("hidden");btn.disabled=false;updateDrawActionLabel("🎁 "+giverName(recipientId).toUpperCase()+" — TAP TO PICK YOUR GIFT");renderDraw();
- });
+ },"first");
 }
 function setScrollResult(receiver,giver,no){$("scrollReceiver").textContent=String(receiver||"").toUpperCase();$("scrollGiver").textContent=String(giver||"").toUpperCase();$("scrollGiftNo").textContent=no?"GIFT NO. "+String(no).padStart(3,"0"):"";}
-function launchCinema(scene,revealFn,duration,onDone){
+function cancelCinema(){
+ cinemaTimers.forEach(clearTimeout);cinemaTimers=[];
+ const scene=$("stealScene"),film=$("cinemaFilm"),stars=$("filmStars");
+ if(scene){scene.className="steal-scene";scene.style.cssText="";}
+ if(film){film.classList.add("hidden");film.classList.remove("scroll-opening");film.removeAttribute("data-mode");filmResult.removeAttribute("data-mode");}
+ if(stars)stars.classList.remove("spin");
+ document.body.classList.remove("santa-animation-active");
+}
+function launchCinema(scene,revealFn,duration,onDone,mode="gift"){
+ cancelCinema();
  const film=$("cinemaFilm"),frame=$("cinemaFrame"),stars=$("filmStars"),filmResult=$("filmResult");
  document.body.classList.add("santa-animation-active","draw-mode");
  scene.className="steal-scene active";
- scene.style.cssText="display:flex!important;position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;min-height:100vh!important;z-index:999999!important;visibility:visible!important;opacity:1!important;border-radius:0!important;overflow:hidden!important;";
+ scene.style.cssText="display:flex!important;position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;min-height:100svh!important;z-index:2147483000!important;visibility:visible!important;opacity:1!important;border-radius:0!important;overflow:hidden!important;isolation:isolate!important;";
  film.classList.remove("hidden","scroll-opening");filmResult.classList.remove("show");stars.classList.remove("spin");
- const total=Math.max(9400,(Number(duration)||8000)+1400), times=[0,900,1800,2700,3600,4500,5400,6300,7200];
- const captions=[];
- const timers=[];
- times.forEach((t,i)=>timers.push(setTimeout(()=>{frame.src=`assets/cinema/frame-${String(i+1).padStart(2,"0")}.webp`;film.style.setProperty("--frame-bg",`url("${frame.src}")`);frame.classList.remove("frame-pop");void frame.offsetWidth;frame.classList.add("frame-pop");if(i===6){stars.classList.add("spin");film.classList.add("scroll-opening");}},t)));
- timers.push(setTimeout(()=>{revealFn();$("filmRecipient").textContent=$("scrollReceiver").textContent;$("filmGiver").textContent=$("scrollGiver").textContent;filmResult.classList.add("show");},total-1050));
- timers.push(setTimeout(()=>{scene.className="steal-scene";scene.style.cssText="";film.classList.add("hidden");film.classList.remove("scroll-opening");stars.classList.remove("spin");document.body.classList.remove("santa-animation-active");onDone();},total));
+ film.dataset.mode=mode;filmResult.dataset.mode=mode;
+ $("filmGiverLabel").textContent=mode==="first"?"🎅 DRAW ORDER":"🎅 GIVER";
+ $("filmGiftNo").textContent=mode==="first"?"FIRST PICKER":"";
+ const sequence=mode==="first"?[1,2,3,4,5,6,7,8,9]:[2,3,4,5,6,7,8,9];
+ const total=Math.max(mode==="first"?11200:9800,(Number(duration)||8000)+1800);
+ const revealAt=total-2300;
+ sequence.forEach((n,i)=>{
+  const t=Math.round((revealAt-450)*i/Math.max(1,sequence.length-1));
+  cinemaTimers.push(setTimeout(()=>{
+   frame.src=`assets/cinema/frame-${String(n).padStart(2,"0")}.webp`;
+   frame.alt=mode==="first"?"Santa selects the first recipient":"Santa reveals the next gift recipient";
+   frame.classList.remove("frame-pop","gift-choreo","first-choreo");frame.classList.add(mode==="first"?"first-choreo":"gift-choreo");void frame.offsetWidth;frame.classList.add("frame-pop");
+   film.dataset.frame=String(n);
+   if(i>=sequence.length-2)film.classList.add("scroll-opening");
+   if(i===sequence.length-1)stars.classList.add("spin");
+  },t));
+ });
+ cinemaTimers.push(setTimeout(()=>{
+  revealFn();
+  $("filmRecipient").textContent=$("scrollReceiver").textContent;
+  $("filmGiver").textContent=$("scrollGiver").textContent;
+  $("filmGiftNo").textContent=$("scrollGiftNo").textContent;
+  filmResult.classList.add("show");
+ },revealAt));
+ cinemaTimers.push(setTimeout(()=>{
+  cinemaTimers=[];scene.className="steal-scene";scene.style.cssText="";
+  film.classList.add("hidden");film.classList.remove("scroll-opening");film.removeAttribute("data-mode");filmResult.removeAttribute("data-mode");
+  stars.classList.remove("spin");document.body.classList.remove("santa-animation-active");onDone();
+ },total));
 }
 
 function giftUnits(){let units=[],giftNo=0;for(const g of state.givers){for(let i=1;i<=g.qty;i++){giftNo++;let used=state.draws.some(d=>d.giverId===g.id&&d.unitNo===i);if(!used)units.push({giverId:g.id,unitNo:i,giftNo})}}return units}
@@ -87,7 +120,7 @@ function runAnimation(anim,draw){
  $("sceneCaption").textContent="SANTA IS SNEAKING IN…";setScrollResult("", "", "");
  launchCinema(scene,()=>{setScrollResult(giverName(draw.recipientId),giverName(draw.giverId),draw.giftNo);},Math.max(7600,Number(state.duration||8)*1000),()=>{
   showSavedResult(draw);btn.disabled=false;updateDrawActionLabel("🎁 TAP FOR NEXT GIFT");
- });
+ },"gift");
 }
 function showSavedResult(d){
  $("drawStatus").textContent="GIFT DRAW RESULT";$("recipientName").textContent=giverName(state.currentRecipientId);$("paperNumber").textContent="✨";$("drawHint").textContent=`Draw #${d.seq} • ${d.animation||"Santa surprise"}`;
