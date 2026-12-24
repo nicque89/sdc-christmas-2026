@@ -1,6 +1,4 @@
-let activeMode=localStorage.getItem("sdc_registration_mode")==="dummy"?"dummy":"actual";
-const ACTUAL_KEY="sdc_christmas_v1", DUMMY_KEY="sdc_christmas_dummy_v1";
-let KEY=activeMode==="dummy"?DUMMY_KEY:ACTUAL_KEY;
+const KEY="sdc_christmas_v1";
 const $=id=>document.getElementById(id);
 const defaultState={eventName:"SDC CHRISTMAS 2026",eventDate:"",duration:8,sound:"on",noRepeatAnim:true,noReciprocal:true,givers:[],draws:[],started:false,currentRecipientId:null,lastAnim:-1,firstRecipientId:null,drawPlan:[],activeDrawPlan:[],planStartIndex:0,planValidated:false};
 let state=load();
@@ -18,11 +16,9 @@ function giverName(gid){return state.givers.find(g=>g.id===gid)?.name||"Unknown"
 function showToast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2400)}
 function page(name){if(name!=="draw"&&document.body.classList.contains("santa-animation-active"))cancelCinema();document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("selected",b.dataset.page===name));document.body.classList.toggle("draw-mode",name==="draw");window.scrollTo({top:0,behavior:"smooth"});if(name==="draw"){if(state.draws.length)showSavedResult(state.draws[state.draws.length-1]);else renderDraw()}if(name==="results")renderResults();if(name==="home")renderHome()}
 document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>page(b.dataset.page)));
-function updateModeUI(){const dummy=activeMode==="dummy";$("modeStatus").textContent=dummy?"DUMMY TEST • ISOLATED":"ACTUAL EVENT • PROTECTED";$("registrationMode").value=activeMode;$("dummyGiversWrap").classList.toggle("hidden",!dummy);$("dummyGiftsWrap").classList.toggle("hidden",!dummy);$("generateDummy").classList.toggle("hidden",!dummy);$("actualGiverForm").classList.toggle("hidden",dummy);$("modeHelp").textContent=dummy?"Dummy names and draw records are stored separately. Actual event data is untouched.":"ACTUAL mode uses your original event storage. Dummy data is stored separately.";}
-$("registrationMode").onchange=()=>{const next=$("registrationMode").value;if(next===activeMode)return;if(!confirm("Switch to "+(next==="dummy"?"DUMMY TEST":"ACTUAL EVENT")+"? Current mode data will be saved separately.")){updateModeUI();return;}localStorage.setItem(KEY,JSON.stringify(state));activeMode=next;localStorage.setItem("sdc_registration_mode",activeMode);KEY=activeMode==="dummy"?DUMMY_KEY:ACTUAL_KEY;state=load();updateModeUI();syncSetup();renderAll();};
-function randomDummyName(i){const pool=["ALPHA","BRAVO","CHARLIE","DELTA","ECHO","FOXTROT","GOLF","HOTEL","INDIA","JULIET","KILO","LIMA","MIKE","NOVEMBER","OSCAR","PAPA","QUEBEC","ROMEO","SIERRA","TANGO","UNIFORM","VICTOR","WHISKEY","XRAY","YANKEE","ZULU"];return "QC "+(pool[i]||("GIVER "+String(i+1).padStart(3,"0")));}
-$("generateDummy").onclick=()=>{const n=Math.floor(Number($("dummyGivers").value)),total=Math.floor(Number($("dummyGifts").value));if(!Number.isInteger(n)||n<3||n>100)return showToast("Givers must be between 3 and 100.");if(!Number.isInteger(total)||total<n||total>300)return showToast("Gift total must be at least the giver count and no more than 300.");if(!confirm("Generate "+n+" random dummy givers and "+total+" gifts? This replaces only the existing DUMMY dataset."))return;const names=Array.from({length:n},(_,i)=>randomDummyName(i));const qty=Array(n).fill(1);for(let k=n;k<total;k++)qty[Math.floor(Math.random()*n)]++;state={...structuredClone(defaultState),eventName:"DUMMY TEST",givers:names.map((name,i)=>({id:id(),no:i+1,name,qty:qty[i]}))};save();syncSetup();renderAll();page("givers");showToast("Dummy data generated: "+n+" givers / "+total+" gifts.");};
-updateModeUI();
+// Explicit Results navigation: keep every Results entry point wired to the same renderer.
+document.querySelectorAll('[data-page="results"]').forEach(b=>b.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();page("results");renderResults()}));
+if($("resultsFromReveal"))$("resultsFromReveal").addEventListener("click",()=>{page("results");renderResults()});
 $("addGiver").onclick=()=>{let name=$("giverName").value.trim(),qty=Math.floor(+$("giverQty").value);if(!name)return showToast("Enter a contributor name.");if(!Number.isFinite(qty)||qty<1||qty>30)return showToast("Quantity must be 1–30.");if(state.givers.some(g=>g.name.toLowerCase()===name.toLowerCase()))return showToast("This name is already registered.");state.givers.push({id:id(),no:Math.max(0,...state.givers.map(g=>Number(g.no)||0))+1,name,qty});$("giverName").value="";$("giverQty").value="1";save();showToast("Gift giver added.")};
 $("clearGivers").onclick=()=>{if(!confirm("CLEAR ALL DATA? This permanently removes every giver, gift quantity, draw result and event progress from this device. Export a backup first if needed."))return;localStorage.removeItem(KEY);state=structuredClone(defaultState);save();syncSetup();page("home");showToast("All event data cleared. Fresh event ready.")};
 $("saveSetup").onclick=()=>{if(state.started)return showToast("Event settings are locked after the first recipient draw.");state.eventName=$("eventName").value.trim()||"SDC CHRISTMAS 2026";state.eventDate=$("eventDate").value;state.duration=+$("duration").value;state.sound=$("sound").value;state.noRepeatAnim=$("noRepeatAnim").checked;state.noReciprocal=$("noReciprocal").checked;save();showToast("Settings saved.")};
@@ -34,14 +30,14 @@ $("resetDrawHome").onclick=confirmResetDraw;
 function clearAllEventData(){if(!confirm("CLEAR ALL EVENT DATA? This permanently removes every giver, gift quantity, draw result and event setting from this device. Export a backup first if needed."))return;localStorage.removeItem(KEY);state=structuredClone(defaultState);save();syncSetup();page("home");showToast("All event data cleared. Fresh event ready.");}
 $("resetDummyQC").onclick=clearAllEventData;
 function makeDummyState(){const names=["QC ALPHA","QC BRAVO","QC CHARLIE","QC DELTA","QC ECHO","QC FOXTROT","QC GOLF","QC HOTEL","QC INDIA","QC JULIET"];return {...structuredClone(defaultState),givers:names.map((name,i)=>({id:id(),no:i+1,name,qty:2}))};}
-function loadDummyState(){showToast("Use GIFT GIVERS > DUMMY mode to generate a custom test.");}
+function loadDummyState(){state=makeDummyState();save();syncSetup();renderAll();}
 function makeDummy7x10State(){const names=["QC ALPHA","QC BRAVO","QC CHARLIE","QC DELTA","QC ECHO","QC FOXTROT","QC GOLF"],qty=[2,2,2,1,1,1,1];return {...structuredClone(defaultState),givers:names.map((name,i)=>({id:id(),no:i+1,name,qty:qty[i]}))};}
-function loadDummy7x10State(){showToast("Use GIFT GIVERS > DUMMY mode to generate a custom test.");}
-$("loadDummyQC").onclick=()=>showToast("Use Gift Givers > DUMMY mode.");
-function restartDummyTest(){showToast("Select DUMMY mode in Gift Givers and generate your test data.");}
+function loadDummy7x10State(){state=makeDummy7x10State();save();syncSetup();renderAll();}
+$("loadDummyQC").onclick=()=>{if(!confirm("LOAD DUMMY DATA? This replaces the current event data with 10 test givers and 20 gifts."))return;loadDummyState();page("givers");showToast("Dummy dataset loaded: 10 givers / 20 gifts.")};
+function restartDummyTest(){if(!confirm("RESTART DUMMY TEST? Current event data and draw results will be replaced with 10 dummy givers and 20 gifts."))return;loadDummyState();page("draw");showToast("Dummy test restarted from the beginning: 10 givers / 20 gifts.");}
 $("restartDummyTest").onclick=restartDummyTest;
 $("restartDummyTestHome").onclick=restartDummyTest;
-$("loadDummy7x10").onclick=()=>showToast("Use Gift Givers > DUMMY mode.");
+$("loadDummy7x10").onclick=()=>{if(!confirm("LOAD DUMMY TEST? Current event data will be replaced with 7 participants and 10 gifts."))return;loadDummy7x10State();page("givers");showToast("Dummy dataset loaded: 7 participants / 10 gifts.")};
 $("drawAction").onclick=()=>{if(!state.started){$("nextStart").click();return}if(remainingUnits()<=0)return finishDraw();performDraw()};
 
 $("resetTapTest").onclick=()=>{if(!confirm("RESET TAP TEST? This clears only draw results and returns to first recipient pick. Gift giver names and quantities stay for dummy testing."))return;resetDrawOnly();$("resultPanel").classList.add("hidden");$("santaEmoji").classList.remove("hidden");renderAll();page("draw");showToast("Tap test reset. Dummy giver list retained.");};
@@ -166,7 +162,7 @@ function buildValidatedPlan(){
  const usedUnit=Object.fromEntries(people.map(g=>[g.id,0]));
  const plan=[];
  for(let i=0;i<seq.length;i++){
-  const giverId=seq[i],recipientId=seq[(i+1)%seq.length];
+  const giverId=seq[i],recipientId=seq[(i-1+seq.length)%seq.length];
   if(giverId===recipientId||plan.some(d=>d.giverId===recipientId&&d.recipientId===giverId)||plan.some(d=>d.giverId===giverId&&d.recipientId===recipientId))return null;
   const unitNo=++usedUnit[giverId];
   plan.push({giverId,recipientId,unitNo,giftNo:giftNoFor(giverId,unitNo)});
@@ -182,14 +178,14 @@ function validatePlan(plan){
  for(let i=0;i<plan.length;i++){
   const d=plan[i],next=plan[(i+1)%plan.length];
   if(!d||d.giverId===d.recipientId||!state.givers.some(g=>g.id===d.giverId)||!state.givers.some(g=>g.id===d.recipientId))return false;
-  if(next.giverId!==d.recipientId)return false; // recipient becomes the next gift giver
+  if(next.recipientId!==d.giverId)return false; // previous giver becomes the next recipient
   const no=Number(d.giftNo),unitKey=d.giverId+":"+d.unitNo;
   if(!no||usedNos.has(no)||usedUnits.has(unitKey)||no!==giftNoFor(d.giverId,d.unitNo))return false;
   usedNos.add(no);usedUnits.add(unitKey);out[d.giverId]=(out[d.giverId]||0)+1;inc[d.recipientId]=(inc[d.recipientId]||0)+1;
  }
  for(let i=0;i<plan.length;i++){
   const a=plan[i],next=plan[(i+1)%plan.length];
-  if(next.giverId!==a.recipientId)return false;
+  if(next.recipientId!==a.giverId)return false;
   if(plan.some(x=>x.giverId===a.recipientId&&x.recipientId===a.giverId))return false;
   if(plan.slice(i+1).some(x=>x.giverId===a.giverId&&x.recipientId===a.recipientId))return false;
  }
@@ -239,7 +235,7 @@ function performDraw(){
  const unit=eligibleUnits(recipientId)[0];
  if(!unit){showToast("Draw plan error: next plan entry could not be synchronized. No gift was committed.");console.error("SDC DRAW PLAN DIAGNOSTIC",{drawCount:state.draws.length,recipientId,step:state.activeDrawPlan?.[state.draws.length],currentRecipientId:state.currentRecipientId});return}
  const previous=state.draws[state.draws.length-1];
- if(previous&&previous.recipientId!==unit.giverId){showToast("CHAIN VALIDATION FAILED: next giver does not match previous recipient. Draw stopped; no gift was committed.");console.error("SDC CHAIN GUARD",{previous,planned:sync.step});return}
+ if(previous&&recipientId!==previous.giverId){showToast("CHAIN VALIDATION FAILED: previous giver must become the next recipient. Draw stopped; no gift was committed.");console.error("SDC CHAIN GUARD",{previous,planned:sync.step});return}
  const draw={id:id(),seq:state.draws.length+1,recipientId,giverId:unit.giverId,unitNo:unit.unitNo,giftNo:unit.giftNo,createdAt:new Date().toISOString(),animation:null};
  state.draws.push(draw);state.currentRecipientId=state.activeDrawPlan[state.draws.length]?.recipientId||null;
  let anim=pickAnim();draw.animation=anim.name;state.lastAnim=anim.index;save();runAnimation(anim,draw);
@@ -276,7 +272,7 @@ function showSavedResult(d){
  else{updateDrawActionLabel("🎁 TAP FOR NEXT GIFT");$("drawAction").disabled=false}
  renderDraw();
 }
-function drawHistoryChainValid(requireClosed=false){if(!state.draws.length)return false;for(let i=0;i<state.draws.length-1;i++)if(state.draws[i].recipientId!==state.draws[i+1].giverId)return false;return !requireClosed||state.draws[state.draws.length-1].recipientId===state.draws[0].giverId}
+function drawHistoryChainValid(requireClosed=false){if(!state.draws.length)return false;for(let i=0;i<state.draws.length-1;i++)if(state.draws[i+1].recipientId!==state.draws[i].giverId)return false;return !requireClosed||state.draws[state.draws.length-1].giverId===state.draws[0].recipientId}
 function finishDraw(){if(!drawHistoryChainValid(true)){showToast("FINAL CHAIN VALIDATION FAILED. Results are not marked complete.");console.error("SDC FINAL CHAIN FAILURE",state.draws);return}showToast("All gift units drawn. Closed chain verified. Merry Christmas!")}
 function renderAll(){renderHome();renderGivers();renderDraw();renderResults();syncSetup()}
 function renderHome(){$("homeGivers").textContent=state.givers.length;$("homeTotal").textContent=totalGifts();$("homeDrawn").textContent=drawnCount();$("homeRemaining").textContent=remainingUnits();const resume=$("resumeLiveDraw");resume.classList.toggle("hidden",!state.started);resume.textContent=state.draws.length?"▶ RESUME LIVE DRAW • "+drawnCount()+" DRAWN":"▶ RESUME LIVE DRAW • FIRST RECIPIENT SELECTED"}
@@ -310,7 +306,7 @@ $("backupJson").onclick=()=>download("sdc-christmas-backup.json",JSON.stringify(
 $("restoreJson").onclick=()=>$("restoreFile").click();
 $("restoreFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{let obj=JSON.parse(await f.text());if(!Array.isArray(obj.givers)||!Array.isArray(obj.draws))throw Error();if(!confirm("Replace current app data with this backup?"))return;state={...defaultState,...obj};save();showToast("Backup restored.")}catch(err){showToast("Invalid backup file.")}};
 function download(name,content,type){let blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
-$("adminBadge").onclick=()=>showToast("V1.2 admin controls are local and not password-protected.");
+$("adminBadge").onclick=()=>showToast("V1.8.7 admin controls are local and not password-protected.");
 $("exitDraw").onclick=()=>page("home");
 $("homePauseDraw").onclick=()=>{page("home");showToast(state.started?"Event paused. Progress saved — tap RESUME LIVE DRAW when ready.":"Returned to homepage.")};
 $("resumeLiveDraw").onclick=()=>page("draw");
