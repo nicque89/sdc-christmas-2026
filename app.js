@@ -17,7 +17,7 @@ function showToast(msg){const t=$("toast");t.textContent=msg;t.classList.add("sh
 function page(name){if(name!=="draw"&&document.body.classList.contains("santa-animation-active"))cancelCinema();document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("selected",b.dataset.page===name));document.body.classList.toggle("draw-mode",name==="draw");window.scrollTo({top:0,behavior:"smooth"});if(name==="draw"){if(state.draws.length)showSavedResult(state.draws[state.draws.length-1]);else renderDraw()}if(name==="results")renderResults();if(name==="home")renderHome()}
 document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>page(b.dataset.page)));
 // Explicit Results navigation: keep every Results entry point wired to the same renderer.
-document.querySelectorAll('[data-page="results"]').forEach(b=>b.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();page("results");renderResults()}));
+document.querySelectorAll('[data-page="results"]').forEach(b=>{b.onclick=e=>{e.preventDefault();page("results");renderResults();};});
 if($("resultsFromReveal"))$("resultsFromReveal").addEventListener("click",()=>{page("results");renderResults()});
 $("addGiver").onclick=()=>{let name=$("giverName").value.trim(),qty=Math.floor(+$("giverQty").value);if(!name)return showToast("Enter a contributor name.");if(!Number.isFinite(qty)||qty<1||qty>30)return showToast("Quantity must be 1–30.");if(state.givers.some(g=>g.name.toLowerCase()===name.toLowerCase()))return showToast("This name is already registered.");state.givers.push({id:id(),no:Math.max(0,...state.givers.map(g=>Number(g.no)||0))+1,name,qty});$("giverName").value="";$("giverQty").value="1";save();showToast("Gift giver added.")};
 $("clearGivers").onclick=()=>{if(!confirm("CLEAR ALL DATA? This permanently removes every giver, gift quantity, draw result and event progress from this device. Export a backup first if needed."))return;localStorage.removeItem(KEY);state=structuredClone(defaultState);save();syncSetup();page("home");showToast("All event data cleared. Fresh event ready.")};
@@ -49,7 +49,10 @@ function startFirstRecipientDraw(){
  const plan=buildValidatedPlan();
  if(!plan){showToast("No valid full gift-exchange arrangement exists for these quantities. Adjust giver quantities before starting.");return}
  state.drawPlan=plan;
- const start=Math.floor(Math.random()*plan.length);
+ // Choose the first recipient uniformly from participants (not weighted by gift quantity).
+ const firstPick=pick(state.givers).id;
+ const start=plan.findIndex(step=>step.recipientId===firstPick);
+ if(start<0){showToast("Random first recipient could not be placed in the validated plan.");return}
  state.activeDrawPlan=rotateDrawPlan(plan,start);state.planStartIndex=0;state.planValidated=validatePlan(state.activeDrawPlan);
  if(!state.planValidated){showToast("Generated draw plan failed final validation. Please try again.");return}
  state.firstRecipientId=state.activeDrawPlan[0].recipientId;state.currentRecipientId=state.firstRecipientId;
@@ -272,7 +275,12 @@ function showSavedResult(d){
  else{updateDrawActionLabel("🎁 TAP FOR NEXT GIFT");$("drawAction").disabled=false}
  renderDraw();
 }
-function drawHistoryChainValid(requireClosed=false){if(!state.draws.length)return false;for(let i=0;i<state.draws.length-1;i++)if(state.draws[i+1].recipientId!==state.draws[i].giverId)return false;return !requireClosed||state.draws[state.draws.length-1].giverId===state.draws[0].recipientId}
+function drawHistoryChainValid(requireClosed=false){
+ if(!state.draws.length)return false;
+ for(let i=0;i<state.draws.length-1;i++)if(state.draws[i+1].recipientId!==state.draws[i].giverId)return false;
+ if(requireClosed)return state.draws.length===totalGifts()&&state.draws[state.draws.length-1].giverId===state.draws[0].recipientId;
+ return true;
+}
 function finishDraw(){if(!drawHistoryChainValid(true)){showToast("FINAL CHAIN VALIDATION FAILED. Results are not marked complete.");console.error("SDC FINAL CHAIN FAILURE",state.draws);return}showToast("All gift units drawn. Closed chain verified. Merry Christmas!")}
 function renderAll(){renderHome();renderGivers();renderDraw();renderResults();syncSetup()}
 function renderHome(){$("homeGivers").textContent=state.givers.length;$("homeTotal").textContent=totalGifts();$("homeDrawn").textContent=drawnCount();$("homeRemaining").textContent=remainingUnits();const resume=$("resumeLiveDraw");resume.classList.toggle("hidden",!state.started);resume.textContent=state.draws.length?"▶ RESUME LIVE DRAW • "+drawnCount()+" DRAWN":"▶ RESUME LIVE DRAW • FIRST RECIPIENT SELECTED"}
@@ -296,7 +304,17 @@ function renderDraw(){
  }
 }
 
-function renderResults(){$("resultTotal").textContent=totalGifts();$("resultDrawn").textContent=drawnCount();$("resultLeft").textContent=remainingUnits();const el=$("resultsTable");if(!state.draws.length){el.innerHTML='<p class="muted small">No draw results yet.</p>';return}const chainOk=drawHistoryChainValid(state.draws.length===totalGifts());el.innerHTML='<p class="small '+(chainOk?'chain-pass':'chain-wait')+'">'+(chainOk?(state.draws.length===totalGifts()?'✓ CLOSED CHAIN VERIFIED':'✓ CHAIN CONTINUITY VERIFIED SO FAR'):'⚠ CHAIN MISMATCH — STOP AND REVIEW')+'</p><table><thead><tr><th>DRAW</th><th>GIFT NO.</th><th>GIFT GIVER</th><th>RECIPIENT</th></tr></thead><tbody>'+state.draws.map(d=>`<tr><td>${String(d.seq).padStart(2,"0")}</td><td><b>${String(d.giftNo||giftNoFor(d.giverId,d.unitNo)).padStart(3,"0")}</b></td><td>${esc(giverName(d.giverId))}</td><td>${esc(giverName(d.recipientId))}</td></tr>`).join("")+'</tbody></table>'}
+function renderResults(){
+ const total=totalGifts(),done=drawnCount();
+ $("resultTotal").textContent=total;$("resultDrawn").textContent=done;$("resultLeft").textContent=remainingUnits();
+ const el=$("resultsTable");
+ if(!state.draws.length){el.innerHTML='<p class="muted small">No draw results yet.</p>';return;}
+ const chainOk=drawHistoryChainValid(done===total);
+ const planMatch=Array.isArray(state.activeDrawPlan)&&state.activeDrawPlan.length===total&&state.draws.every((d,i)=>{const p=state.activeDrawPlan[i];return p&&p.giverId===d.giverId&&p.recipientId===d.recipientId&&Number(p.giftNo)===Number(d.giftNo)&&Number(p.unitNo)===Number(d.unitNo)});
+ const verified=chainOk&&planMatch;
+ const status=verified?(done===total?'✓ CLOSED CHAIN VERIFIED':'✓ CHAIN CONTINUITY VERIFIED SO FAR'):'⚠ CHAIN MISMATCH — STOP AND REVIEW';
+ el.innerHTML='<p class="small '+(verified?'chain-pass':'chain-wait')+'">'+status+'</p><table><thead><tr><th>DRAW</th><th>GIFT NO.</th><th>GIFT GIVER</th><th>RECIPIENT</th></tr></thead><tbody>'+state.draws.map(d=>`<tr><td>${String(d.seq).padStart(2,'0')}</td><td><b>${String(d.giftNo||giftNoFor(d.giverId,d.unitNo)).padStart(3,'0')}</b></td><td>${esc(giverName(d.giverId))}</td><td>${esc(giverName(d.recipientId))}</td></tr>`).join('')+'</tbody></table>';
+}
 function syncSetup(){$("eventName").value=state.eventName;$("eventDate").value=state.eventDate;$("duration").value=String(state.duration);$("sound").value=state.sound;$("noRepeatAnim").checked=state.noRepeatAnim;$("noReciprocal").checked=state.noReciprocal}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 $("exportCsv").onclick=()=>{let rows=[["Draw #","Gift No.","Gift Giver No.","Gift Giver","Recipient","Gift Unit","Animation","Timestamp"],...state.draws.map(d=>[d.seq,d.giftNo||giftNoFor(d.giverId,d.unitNo),state.givers.find(g=>g.id===d.giverId)?.no||"",giverName(d.giverId),giverName(d.recipientId),d.unitNo,d.animation,d.createdAt])];download("sdc-christmas-results.csv",rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n"),"text/csv")};
@@ -306,7 +324,7 @@ $("backupJson").onclick=()=>download("sdc-christmas-backup.json",JSON.stringify(
 $("restoreJson").onclick=()=>$("restoreFile").click();
 $("restoreFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{let obj=JSON.parse(await f.text());if(!Array.isArray(obj.givers)||!Array.isArray(obj.draws))throw Error();if(!confirm("Replace current app data with this backup?"))return;state={...defaultState,...obj};save();showToast("Backup restored.")}catch(err){showToast("Invalid backup file.")}};
 function download(name,content,type){let blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
-$("adminBadge").onclick=()=>showToast("V1.8.7 admin controls are local and not password-protected.");
+$("adminBadge").onclick=()=>showToast("V1.8.8 admin controls are local and not password-protected.");
 $("exitDraw").onclick=()=>page("home");
 $("homePauseDraw").onclick=()=>{page("home");showToast(state.started?"Event paused. Progress saved — tap RESUME LIVE DRAW when ready.":"Returned to homepage.")};
 $("resumeLiveDraw").onclick=()=>page("draw");
