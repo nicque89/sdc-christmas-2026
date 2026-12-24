@@ -48,7 +48,7 @@ function launchCinema(scene,revealFn,duration,onDone){
  steps.forEach(([t,c])=>setTimeout(()=>scene.classList.add(c),t));
  setTimeout(()=>{revealFn();scene.classList.add("scroll-open");},duration-900);
  setTimeout(()=>{$("cinemaFlash").classList.add("flash-on");},duration-350);
- setTimeout(()=>{scene.className="steal-scene";scene.style.cssText="";document.body.classList.remove("santa-animation-active","draw-mode");onDone();},duration);
+ setTimeout(()=>{scene.className="steal-scene";scene.style.cssText="";document.body.classList.remove("santa-animation-active");onDone();},duration);
 }
 function giftUnits(){let units=[],giftNo=0;for(const g of state.givers){for(let i=1;i<=g.qty;i++){giftNo++;let used=state.draws.some(d=>d.giverId===g.id&&d.unitNo===i);if(!used)units.push({giverId:g.id,unitNo:i,giftNo})}}return units}
 function giftNoFor(giverId,unitNo){let n=0;for(const g of state.givers){for(let i=1;i<=g.qty;i++){n++;if(g.id===giverId&&i===unitNo)return n}}return 0}

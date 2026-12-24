@@ -181,3 +181,55 @@ body.draw-mode #drawAction{position:fixed;z-index:18;bottom:max(18px,env(safe-ar
 /* V1.5A visible build label in the top brand header */
 .brand-copy{position:relative;display:block;padding-right:54px}.version-tag{position:absolute;right:0;bottom:0;display:inline-flex;align-items:center;justify-content:center;border:1px solid #d5bd7d;border-radius:999px;padding:2px 6px;color:#e5cf91;background:#ffffff0b;font:800 8px/1.2 system-ui,sans-serif;letter-spacing:1px;font-style:normal;white-space:nowrap}
 @media(max-width:390px){.brand-copy{padding-right:0}.version-tag{position:static;margin-top:3px;width:max-content}}
+
+
+/* V1.6 — iOS Safari + Home Screen safe-area and stable full-screen draw */
+:root{--sdc-safe-top:env(safe-area-inset-top,0px);--sdc-safe-bottom:env(safe-area-inset-bottom,0px)}
+html{min-height:100%;-webkit-text-size-adjust:100%;}
+body{min-height:100vh;min-height:100dvh;padding-top:0;overscroll-behavior-y:none}
+.topbar{height:calc(72px + var(--sdc-safe-top));min-height:calc(72px + var(--sdc-safe-top));padding-top:calc(8px + var(--sdc-safe-top));padding-right:max(16px,env(safe-area-inset-right));padding-left:max(16px,env(safe-area-inset-left));}
+.brand{min-width:0;flex:1;gap:9px;}
+.brand img{flex:0 0 48px;width:48px;height:48px;}
+.brand-copy{min-width:0;padding-right:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;}
+.brand-copy b{font-size:clamp(14px,4vw,17px);white-space:nowrap;}
+.brand-copy small{font-size:clamp(9px,2.5vw,11px);white-space:nowrap;}
+.version-tag{position:static;margin-top:1px;font-size:8px;padding:2px 7px;}
+.admin-badge{flex:0 0 auto;margin-left:8px;white-space:nowrap;}
+.bottom-nav{padding-bottom:calc(8px + var(--sdc-safe-bottom));}
+body.draw-mode{position:fixed;inset:0;width:100%;height:100%;height:100dvh;min-height:0;padding:0;overflow:hidden;overscroll-behavior:none;}
+body.draw-mode .page.active.draw-page{position:fixed;inset:0;width:100%;height:100%;height:100dvh;min-height:0;overflow:hidden;padding:0;margin:0;}
+body.draw-mode .draw-stage{position:fixed;inset:0;width:100%;height:100%;height:100dvh;min-height:0;margin:0;padding:calc(var(--sdc-safe-top) + 56px) 18px calc(var(--sdc-safe-bottom) + 88px);border:0;border-radius:0;overflow:hidden;display:flex;justify-content:center;align-items:center;gap:clamp(7px,1.5vh,16px);}
+body.draw-mode .draw-stage:before{inset:calc(var(--sdc-safe-top) + 10px) 10px calc(var(--sdc-safe-bottom) + 10px);border-radius:18px;}
+body.draw-mode .stage-stars{top:calc(var(--sdc-safe-top) + 18px);}
+body.draw-mode .exit-draw{top:calc(var(--sdc-safe-top) + 12px);right:14px;}
+body.draw-mode .stage-foot{bottom:calc(var(--sdc-safe-bottom) + 16px);}
+body.draw-mode .result-panel{position:fixed;inset:0;z-index:15;width:100%;height:100%;height:100dvh;max-height:none;max-width:none;margin:0;padding:calc(var(--sdc-safe-top) + 58px) 6vw calc(var(--sdc-safe-bottom) + 94px);border:0;border-radius:0;background:radial-gradient(ellipse at 50% 15%,#fff8e5 0%,#f5e2b2 58%,#d9b66d 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,2.6vh,25px);overflow:auto;box-shadow:none;}
+body.draw-mode .result-panel.hidden{display:none!important;}
+body.draw-mode .result-person{width:min(100%,900px);padding:clamp(15px,2.8vh,28px) 14px;border:2px solid #c79b43;border-radius:20px;background:#fffaf0;box-shadow:0 10px 28px #573b1b20;text-align:center;}
+body.draw-mode .result-person span{font-size:clamp(14px,3.5vw,22px);letter-spacing:2.5px;color:#8d6829;}
+body.draw-mode .result-person strong{font:900 clamp(38px,10vw,82px)/1.04 Oswald,system-ui,sans-serif;color:#123c2d;margin-top:8px;overflow-wrap:anywhere;}
+body.draw-mode .result-person.giver strong{color:#a52e35;}
+body.draw-mode .result-panel #resultUnit{font-size:clamp(12px,2.8vw,16px);font-weight:800;color:#6f5427;letter-spacing:2px;}
+body.draw-mode .result-panel #resultNo{display:none!important;}
+body.draw-mode #drawAction{position:fixed;z-index:19;bottom:calc(var(--sdc-safe-bottom) + 18px);left:50%;transform:translateX(-50%);width:min(82vw,330px);min-width:0;min-height:52px;padding:12px 20px;font-size:clamp(14px,3.8vw,18px);border-radius:15px;white-space:normal;}
+body.draw-mode #resetTapTest{display:none!important;}
+body.draw-mode .draw-status,body.draw-mode .recipient-name,body.draw-mode .paper-number,body.draw-mode .draw-hint,body.draw-mode .santa-emoji{display:none!important;}
+body.santa-animation-active .steal-scene.active{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;min-height:0!important;padding:0!important;border-radius:0!important;z-index:999999!important;}
+body.santa-animation-active .cinema-caption{top:calc(var(--sdc-safe-top) + 34px);}
+body.santa-animation-active .cinema-art{width:min(112vw,900px);height:auto;max-height:68dvh;}
+body.santa-animation-active .cinema-floor-sparkles{bottom:calc(var(--sdc-safe-bottom) + 10%);}
+@media(max-width:390px){.topbar{padding-left:10px;padding-right:10px}.brand{gap:7px}.brand img{flex-basis:40px;width:40px;height:40px}.admin-badge{padding:6px 9px;font-size:9px}.brand-copy b{font-size:14px}.brand-copy small{font-size:9px}}
+@media(max-height:700px){body.draw-mode .result-panel{gap:9px;padding-top:calc(var(--sdc-safe-top) + 45px);padding-bottom:calc(var(--sdc-safe-bottom) + 78px)}body.draw-mode .result-person{padding:10px}body.draw-mode .result-person strong{font-size:clamp(32px,8vh,58px)}}
+@media(prefers-reduced-motion:reduce){body.santa-animation-active .cinema-art{animation:none!important}}
+
+/* V1.6 3D Santa asset presentation */
+.cinema-santa{filter:drop-shadow(0 16px 18px #0008);overflow:visible}
+.steal-scene.variation-1 .cinema-santa{animation-name:santaRunAway}
+.steal-scene.variation-2 .cinema-santa{animation-name:santaBounce}
+.steal-scene.variation-3 .cinema-santa{animation-name:santaSpinExit}
+.steal-scene.variation-4 .cinema-santa{animation-name:santaDropIn}
+.steal-scene.variation-5 .cinema-santa{animation-name:santaSneakIn;animation-delay:.25s}
+.steal-scene.variation-6 .cinema-santa{animation-name:santaZigzag}
+.steal-scene.variation-7 .cinema-santa{animation-name:santaPeek}
+.steal-scene.variation-8 .cinema-santa{animation-name:santaFlyOut}
+.steal-scene.variation-9 .cinema-santa{animation-name:santaGrand}

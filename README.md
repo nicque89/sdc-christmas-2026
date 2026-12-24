@@ -1,12 +1,12 @@
-# SDC Christmas 2026 – Gift Exchange (V1.5A)
+# SDC Christmas 2026 – Gift Exchange (V1.6)
 
-## V1.5A updates
+## V1.6 updates
 - Full-screen result reveal with large, high-visibility RECIPIENT and GIVER names.
 - Compact next-gift action remains visible below the result.
 - FIRST RECIPIENT reveal also uses the full-screen result layout.
 - Ten lightweight random Santa choreography variations, including different entrances, exits, spins, drops, peeks and scroll movements.
 - Random result is saved before animation starts; animation cannot change the draw result.
-- Service-worker cache version bumped to V1.5A.
+- Service-worker cache version bumped to V1.6.
 
 ## Included app features
 - Standalone mobile-first Progressive Web App (PWA).
@@ -32,6 +32,14 @@
 4. Open the published URL in Safari on iPhone → Share → Add to Home Screen.
 
 
-## V1.5A
-- Added a visible V1.5A build badge beside the SDC Christmas brand in the top header.
+## V1.6
+- Added a visible V1.6 build badge beside the SDC Christmas brand in the top header.
 - Updated document title and service-worker cache key to force the new build to load.
+
+
+## V1.6 update
+- iOS Safari and Home Screen safe-area layout refinements.
+- Draw Mode remains full-screen after the animation finishes.
+- Results show one prominent Recipient and Giver pair; duplicate gift-number line is hidden.
+- Service-worker cache version updated to force the V1.6 asset set.
+- Added optimized 3D-rendered Santa character asset for the scroll-steal sequence.
