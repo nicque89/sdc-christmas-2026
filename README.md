@@ -1,12 +1,12 @@
-# SDC Christmas 2026 – Gift Exchange (V1.5)
+# SDC Christmas 2026 – Gift Exchange (V1.5A)
 
-## V1.5 updates
+## V1.5A updates
 - Full-screen result reveal with large, high-visibility RECIPIENT and GIVER names.
 - Compact next-gift action remains visible below the result.
 - FIRST RECIPIENT reveal also uses the full-screen result layout.
 - Ten lightweight random Santa choreography variations, including different entrances, exits, spins, drops, peeks and scroll movements.
 - Random result is saved before animation starts; animation cannot change the draw result.
-- Service-worker cache version bumped to V1.5.
+- Service-worker cache version bumped to V1.5A.
 
 ## Included app features
 - Standalone mobile-first Progressive Web App (PWA).
@@ -30,3 +30,8 @@
 2. Upload the contents of `SDC_Christmas_V1_5` to the root of your GitHub repository.
 3. In repository Settings → Pages, choose Deploy from a branch → `main` → `/ (root)` → Save.
 4. Open the published URL in Safari on iPhone → Share → Add to Home Screen.
+
+
+## V1.5A
+- Added a visible V1.5A build badge beside the SDC Christmas brand in the top header.
+- Updated document title and service-worker cache key to force the new build to load.

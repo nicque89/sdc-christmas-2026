@@ -177,3 +177,7 @@ body.draw-mode .result-panel #resultUnit{font-size:13px;color:#72572c}
 body.draw-mode .draw-status,body.draw-mode .recipient-name,body.draw-mode .paper-number,body.draw-mode .draw-hint,body.draw-mode .santa-emoji{display:none!important}
 body.draw-mode #drawAction{position:fixed;z-index:18;bottom:max(18px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:auto;min-width:190px;min-height:48px;padding:10px 24px;font-size:14px;border-radius:999px;box-shadow:0 5px 0 #641d25}
 @media(max-width:600px){body.draw-mode .result-person{padding:18px 12px;border-radius:17px}body.draw-mode .result-person strong{font-size:clamp(34px,10vw,58px)}}
+
+/* V1.5A visible build label in the top brand header */
+.brand-copy{position:relative;display:block;padding-right:54px}.version-tag{position:absolute;right:0;bottom:0;display:inline-flex;align-items:center;justify-content:center;border:1px solid #d5bd7d;border-radius:999px;padding:2px 6px;color:#e5cf91;background:#ffffff0b;font:800 8px/1.2 system-ui,sans-serif;letter-spacing:1px;font-style:normal;white-space:nowrap}
+@media(max-width:390px){.brand-copy{padding-right:0}.version-tag{position:static;margin-top:3px;width:max-content}}
