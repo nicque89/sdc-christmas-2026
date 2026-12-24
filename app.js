@@ -144,7 +144,7 @@ function buildValidatedPlan(){
    if(edgeCounts.has(first+"→"+last))return false;
    return true;
   }
-  const candidates=shuffled(people.filter(g=>remaining[g.id]>0)).sort(()=>Math.random()-.5);
+  const candidates=shuffled(people.filter(g=>remaining[g.id]>0));
   for(const g of candidates){
    const id=g.id, prev=seq[seq.length-1], prev2=seq[seq.length-2];
    if(prev===id)continue;
@@ -269,7 +269,7 @@ function runAnimation(anim,draw){
 function showSavedResult(d){
  $("drawStatus").textContent="GIFT DRAW RESULT";$("recipientName").textContent=giverName(state.currentRecipientId);$("paperNumber").textContent="✨";$("drawHint").textContent=`Draw #${d.seq} • ${d.animation||"Santa surprise"}`;
  $("resultNo").textContent="GIFT NO. "+String(d.giftNo||giftNoFor(d.giverId,d.unitNo)||"???").padStart(3,"0");
- $("resultPanel").classList.remove("first-picker-result");$("resultRecipientLabel").textContent="🎁 RECIPIENT";$("resultGiverBlock").classList.remove("hidden");$("resultDivider").classList.remove("hidden");$("resultGiver").textContent=giverName(d.giverId);$("resultUnit").textContent="GIFT NO. "+String(d.giftNo||giftNoFor(d.giverId,d.unitNo)||"???").padStart(3,"0");$("resultRecipient").textContent=giverName(d.recipientId);const nextText=remainingUnits()>0?"NEXT: "+giverName(d.recipientId).toUpperCase()+" — PLEASE TAP FOR NEXT GIFT":"ALL GIFTS REVEALED — MERRY CHRISTMAS";$("nextGiverPrompt").textContent=nextText;$("nextGiverActionPrompt").textContent=nextText;$("nextGiverActionPrompt").classList.toggle("hidden",remainingUnits()===0);updateDrawActionLabel(remainingUnits()>0?"🎁 TAP FOR NEXT GIFT":"🎄 EXCHANGE COMPLETE");
+ $("resultPanel").classList.remove("first-picker-result");$("resultRecipientLabel").textContent="🎁 RECIPIENT";$("resultGiverBlock").classList.remove("hidden");$("resultDivider").classList.remove("hidden");$("resultGiver").textContent=giverName(d.giverId);$("resultUnit").textContent="GIFT NO. "+String(d.giftNo||giftNoFor(d.giverId,d.unitNo)||"???").padStart(3,"0");$("resultRecipient").textContent=giverName(d.recipientId);const nextRecipient=state.currentRecipientId;const nextText=remainingUnits()>0?"NEXT RECIPIENT: "+giverName(nextRecipient).toUpperCase()+" — PLEASE TAP FOR NEXT GIFT":"ALL GIFTS REVEALED — MERRY CHRISTMAS";$("nextGiverPrompt").textContent=nextText;$("nextGiverActionPrompt").textContent=nextText;$("nextGiverActionPrompt").classList.toggle("hidden",remainingUnits()===0);updateDrawActionLabel(remainingUnits()>0?"🎁 TAP FOR NEXT GIFT":"🎄 EXCHANGE COMPLETE");
  $("resultPanel").classList.remove("hidden");
  if(remainingUnits()===0){updateDrawActionLabel("🎄 EXCHANGE COMPLETE");$("drawAction").disabled=true;$("drawHint").textContent="All gift units have been drawn. Merry Christmas!"}
  else{updateDrawActionLabel("🎁 TAP FOR NEXT GIFT");$("drawAction").disabled=false}
@@ -297,7 +297,7 @@ function renderDraw(){
   if(!state.draws.length){
    $("drawHint").textContent="First recipient: "+giverName(state.currentRecipientId)+". Tap to draw a gift.";updateDrawActionLabel($("resultPanel").classList.contains("hidden")?"🎁 TAP YOUR GIFT":"🎁 "+giverName(state.currentRecipientId).toUpperCase()+" — TAP YOUR GIFT");$("drawAction").disabled=false;
   }else if(!$("resultPanel").classList.contains("hidden")){
-   $("drawHint").textContent="The selected giver is next in the chain.";updateDrawActionLabel(remainingUnits()>0?"🎁 TAP FOR NEXT GIFT":"🎄 EXCHANGE COMPLETE");$("drawAction").disabled=remainingUnits()===0;
+   $("drawHint").textContent="Next recipient: "+giverName(state.currentRecipientId)+". The previous giver becomes the next recipient.";updateDrawActionLabel(remainingUnits()>0?"🎁 TAP FOR NEXT GIFT":"🎄 EXCHANGE COMPLETE");$("drawAction").disabled=remainingUnits()===0;
   }else{
    $("drawHint").textContent="Current recipient: tap to draw.";updateDrawActionLabel("🎁 TAP YOUR GIFT");$("drawAction").disabled=false;
   }
@@ -310,7 +310,7 @@ function renderResults(){
  const el=$("resultsTable");
  if(!state.draws.length){el.innerHTML='<p class="muted small">No draw results yet.</p>';return;}
  const chainOk=drawHistoryChainValid(done===total);
- const planMatch=Array.isArray(state.activeDrawPlan)&&state.activeDrawPlan.length===total&&state.draws.every((d,i)=>{const p=state.activeDrawPlan[i];return p&&p.giverId===d.giverId&&p.recipientId===d.recipientId&&Number(p.giftNo)===Number(d.giftNo)&&Number(p.unitNo)===Number(d.unitNo)});
+ const planMatch=Array.isArray(state.activeDrawPlan)&&state.activeDrawPlan.length===total&&state.draws.every((d,i)=>{const p=state.activeDrawPlan[i];return p&&p.giverId===d.giverId&&p.recipientId===d.recipientId&&Number(p.giftNo)===Number(d.giftNo)&&Number(p.unitNo)===Number(d.unitNo)})&&state.activeDrawPlan.every((d,i,plan)=>plan[(i+1)%plan.length]?.recipientId===d.giverId);
  const verified=chainOk&&planMatch;
  const status=verified?(done===total?'✓ CLOSED CHAIN VERIFIED':'✓ CHAIN CONTINUITY VERIFIED SO FAR'):'⚠ CHAIN MISMATCH — STOP AND REVIEW';
  el.innerHTML='<p class="small '+(verified?'chain-pass':'chain-wait')+'">'+status+'</p><table><thead><tr><th>DRAW</th><th>GIFT NO.</th><th>GIFT GIVER</th><th>RECIPIENT</th></tr></thead><tbody>'+state.draws.map(d=>`<tr><td>${String(d.seq).padStart(2,'0')}</td><td><b>${String(d.giftNo||giftNoFor(d.giverId,d.unitNo)).padStart(3,'0')}</b></td><td>${esc(giverName(d.giverId))}</td><td>${esc(giverName(d.recipientId))}</td></tr>`).join('')+'</tbody></table>';
