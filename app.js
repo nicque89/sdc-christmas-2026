@@ -155,7 +155,7 @@ function buildValidatedPlan(){
  const usedUnit=Object.fromEntries(people.map(g=>[g.id,0]));
  const plan=[];
  for(let i=0;i<seq.length;i++){
-  const recipientId=seq[i],giverId=seq[(i+1)%seq.length];
+  const giverId=seq[i],recipientId=seq[(i+1)%seq.length];
   if(giverId===recipientId||plan.some(d=>d.giverId===recipientId&&d.recipientId===giverId)||plan.some(d=>d.giverId===giverId&&d.recipientId===recipientId))return null;
   const unitNo=++usedUnit[giverId];
   plan.push({giverId,recipientId,unitNo,giftNo:giftNoFor(giverId,unitNo)});
@@ -171,7 +171,7 @@ function validatePlan(plan){
  for(let i=0;i<plan.length;i++){
   const d=plan[i],next=plan[(i+1)%plan.length];
   if(!d||d.giverId===d.recipientId||!state.givers.some(g=>g.id===d.giverId)||!state.givers.some(g=>g.id===d.recipientId))return false;
-  if(next.recipientId!==d.giverId)return false; // one closed chain; no separately recalculated offsets
+  if(next.giverId!==d.recipientId)return false; // recipient becomes the next gift giver
   const no=Number(d.giftNo),unitKey=d.giverId+":"+d.unitNo;
   if(!no||usedNos.has(no)||usedUnits.has(unitKey)||no!==giftNoFor(d.giverId,d.unitNo))return false;
   usedNos.add(no);usedUnits.add(unitKey);out[d.giverId]=(out[d.giverId]||0)+1;inc[d.recipientId]=(inc[d.recipientId]||0)+1;
@@ -253,7 +253,7 @@ function runAnimation(anim,draw){
 function showSavedResult(d){
  $("drawStatus").textContent="GIFT DRAW RESULT";$("recipientName").textContent=giverName(state.currentRecipientId);$("paperNumber").textContent="✨";$("drawHint").textContent=`Draw #${d.seq} • ${d.animation||"Santa surprise"}`;
  $("resultNo").textContent="GIFT NO. "+String(d.giftNo||giftNoFor(d.giverId,d.unitNo)||"???").padStart(3,"0");
- $("resultPanel").classList.remove("first-picker-result");$("resultRecipientLabel").textContent="🎁 RECIPIENT";$("resultGiverBlock").classList.remove("hidden");$("resultDivider").classList.remove("hidden");$("resultGiver").textContent=giverName(d.giverId);$("resultUnit").textContent="GIFT NO. "+String(d.giftNo||giftNoFor(d.giverId,d.unitNo)||"???").padStart(3,"0");$("resultRecipient").textContent=giverName(d.recipientId);const nextText=remainingUnits()>0?"NEXT: "+giverName(d.giverId).toUpperCase()+" — PLEASE TAP FOR NEXT GIFT":"ALL GIFTS REVEALED — MERRY CHRISTMAS";$("nextGiverPrompt").textContent=nextText;$("nextGiverActionPrompt").textContent=nextText;$("nextGiverActionPrompt").classList.toggle("hidden",remainingUnits()===0);updateDrawActionLabel(remainingUnits()>0?"🎁 TAP FOR NEXT GIFT":"🎄 EXCHANGE COMPLETE");
+ $("resultPanel").classList.remove("first-picker-result");$("resultRecipientLabel").textContent="🎁 RECIPIENT";$("resultGiverBlock").classList.remove("hidden");$("resultDivider").classList.remove("hidden");$("resultGiver").textContent=giverName(d.giverId);$("resultUnit").textContent="GIFT NO. "+String(d.giftNo||giftNoFor(d.giverId,d.unitNo)||"???").padStart(3,"0");$("resultRecipient").textContent=giverName(d.recipientId);const nextText=remainingUnits()>0?"NEXT: "+giverName(d.recipientId).toUpperCase()+" — PLEASE TAP FOR NEXT GIFT":"ALL GIFTS REVEALED — MERRY CHRISTMAS";$("nextGiverPrompt").textContent=nextText;$("nextGiverActionPrompt").textContent=nextText;$("nextGiverActionPrompt").classList.toggle("hidden",remainingUnits()===0);updateDrawActionLabel(remainingUnits()>0?"🎁 TAP FOR NEXT GIFT":"🎄 EXCHANGE COMPLETE");
  $("resultPanel").classList.remove("hidden");
  if(remainingUnits()===0){updateDrawActionLabel("🎄 EXCHANGE COMPLETE");$("drawAction").disabled=true;$("drawHint").textContent="All gift units have been drawn. Merry Christmas!"}
  else{updateDrawActionLabel("🎁 TAP FOR NEXT GIFT");$("drawAction").disabled=false}
