@@ -54,7 +54,7 @@ function runFirstRecipientAnimation(recipientId){
  launchCinema(scene,()=>{ $("scrollReceiver").textContent=giverName(recipientId).toUpperCase();$("scrollGiver").textContent="FIRST PICK";$("scrollGiftNo").textContent="LET'S BEGIN!";scene.classList.add("scroll-open"); },6200,()=>{
   scene.className="steal-scene";scene.style.cssText="";document.body.classList.remove("santa-animation-active");
   $("drawStatus").textContent="FIRST PICKER SELECTED";$("recipientName").textContent=giverName(recipientId);$("resultRecipientLabel").textContent="🎁 FIRST PICKER";$("resultRecipient").textContent=giverName(recipientId);$("resultGiverBlock").classList.add("hidden");$("resultDivider").classList.add("hidden");$("resultUnit").textContent="YOU'RE FIRST IN LINE!";$("resultNo").textContent="FIRST PICKER";$("resultPanel").classList.add("first-picker-result");$("resultPanel").classList.remove("hidden");$("drawHint").textContent="Pass the phone to "+giverName(recipientId)+". They are first to pick a gift.";$("nextGiverPrompt").classList.add("hidden");$("nextGiverActionPrompt").classList.add("hidden");btn.disabled=false;updateDrawActionLabel("🎁 "+giverName(recipientId).toUpperCase()+" — TAP TO PICK YOUR GIFT");renderDraw();
- },"first");
+ },"first",anim);
 }
 function setScrollResult(receiver,giver,no){$("scrollReceiver").textContent=String(receiver||"").toUpperCase();$("scrollGiver").textContent=String(giver||"").toUpperCase();$("scrollGiftNo").textContent=no?"GIFT NO. "+String(no).padStart(3,"0"):"";}
 function cancelCinema(){
@@ -65,7 +65,7 @@ function cancelCinema(){
  if(stars)stars.classList.remove("spin");
  document.body.classList.remove("santa-animation-active");
 }
-function launchCinema(scene,revealFn,duration,onDone,mode="gift"){
+function launchCinema(scene,revealFn,duration,onDone,mode="gift",animation=null){
  cancelCinema();
  const film=$("cinemaFilm"),frame=$("cinemaFrame"),stars=$("filmStars"),filmResult=$("filmResult");
  document.body.classList.add("santa-animation-active","draw-mode");
@@ -75,32 +75,35 @@ function launchCinema(scene,revealFn,duration,onDone,mode="gift"){
  film.dataset.mode=mode;filmResult.dataset.mode=mode;
  $("filmGiverLabel").textContent=mode==="first"?"🎅 DRAW ORDER":"🎅 GIVER";
  $("filmGiftNo").textContent=mode==="first"?"FIRST PICKER":"";
- const sequence=mode==="first"?[1,2,3,4,5,6,7,8,9]:[2,3,4,5,6,7,8,9];
- const total=Math.max(mode==="first"?11200:9800,(Number(duration)||8000)+1800);
- const revealAt=total-2300;
- sequence.forEach((n,i)=>{
-  const t=Math.round((revealAt-450)*i/Math.max(1,sequence.length-1));
+ const chosen=animation||pickAnimationFor(mode);
+ const assets=(chosen.assets&&chosen.assets.length?chosen.assets:[...Array(9)].map((_,i)=>`assets/cinema/frame-${String(i+1).padStart(2,"0")}.webp`));
+ const frameDelay=850, scrollDelay=1550, revealDelay=1100, holdDelay=1800;
+ let elapsed=0;
+ assets.forEach((src,i)=>{
   cinemaTimers.push(setTimeout(()=>{
-   frame.src=`assets/cinema/frame-${String(n).padStart(2,"0")}.webp`;
-   frame.alt=mode==="first"?"Santa selects the first recipient":"Santa reveals the next gift recipient";
+   frame.src=src;frame.alt="Santa performs the gift draw reveal";
    frame.classList.remove("frame-pop","gift-choreo","first-choreo");frame.classList.add(mode==="first"?"first-choreo":"gift-choreo");void frame.offsetWidth;frame.classList.add("frame-pop");
-   film.dataset.frame=String(n);
-   if(i>=sequence.length-2)film.classList.add("scroll-opening");
-   if(i===sequence.length-1)stars.classList.add("spin");
-  },t));
+   film.dataset.frame=String(i+1);
+   if(i===assets.length-1)stars.classList.add("spin");
+  },elapsed));
+  elapsed+=frameDelay;
  });
+ // Strict phase order: all Santa frames finish -> parchment opens -> reveal -> hand-off.
+ cinemaTimers.push(setTimeout(()=>{film.classList.add("scroll-opening");},elapsed));
+ elapsed+=scrollDelay;
  cinemaTimers.push(setTimeout(()=>{
   revealFn();
   $("filmRecipient").textContent=$("scrollReceiver").textContent;
   $("filmGiver").textContent=$("scrollGiver").textContent;
   $("filmGiftNo").textContent=$("scrollGiftNo").textContent;
   filmResult.classList.add("show");
- },revealAt));
+ },elapsed));
+ elapsed+=revealDelay+holdDelay;
  cinemaTimers.push(setTimeout(()=>{
   cinemaTimers=[];scene.className="steal-scene";scene.style.cssText="";
   film.classList.add("hidden");film.classList.remove("scroll-opening");film.removeAttribute("data-mode");filmResult.removeAttribute("data-mode");
   stars.classList.remove("spin");document.body.classList.remove("santa-animation-active");onDone();
- },total));
+ },elapsed));
 }
 
 function giftUnits(){
@@ -193,16 +196,17 @@ function performDraw(){
  state.draws.push(draw);state.currentRecipientId=unit.giverId;
  let anim=pickAnim();draw.animation=anim.name;state.lastAnim=anim.index;save();runAnimation(anim,draw);
 }
-// Animation registry: only sequences with complete, verified assets are eligible.
-// V1.8.1 ships the verified Classic Santa cinema sequence; placeholder style labels are not treated as separate animations.
-const animationRegistry=[{id:"classic-santa-cinema",name:"Classic Santa Reveal",index:0,triggers:["first","gift"],assets:Array.from({length:9},(_,i)=>`assets/cinema/frame-${String(i+1).padStart(2,"0")}.webp`)}];
-let animationBag=[];
+// Both complete animations are eligible for BOTH first-recipient and every-gift draws.
+const animationRegistry=[
+ {id:"animation-01",name:"Animation 01 — Classic Santa",index:0,triggers:["first","gift"],assets:Array.from({length:9},(_,i)=>`assets/cinema/frame-${String(i+1).padStart(2,"0")}.webp`)},
+ {id:"animation-02",name:"Animation 02 — Santa Gift Sack",index:1,triggers:["first","gift"],assets:Array.from({length:9},(_,i)=>`assets/cinema02/frame-${String(i+1).padStart(2,"0")}.webp`)}
+];
+let animationBag=[],lastAnimationId=null;
 function pickAnimationFor(trigger){
  const available=animationRegistry.filter(a=>a.triggers.includes(trigger));
- if(!available.length)return {...santaTypes[0],index:0,name:"Classic Santa Reveal"};
- if(!animationBag.length)animationBag=shuffled(available);
- const chosen=animationBag.pop();
- return {...chosen,index:chosen.index};
+ if(!available.length)return animationRegistry[0];
+ if(!animationBag.length){animationBag=shuffled([...available]);if(animationBag.length>1&&animationBag[animationBag.length-1].id===lastAnimationId){[animationBag[0],animationBag[animationBag.length-1]]=[animationBag[animationBag.length-1],animationBag[0]];}}
+ const chosen=animationBag.pop();lastAnimationId=chosen.id;return chosen;
 }
 function pickAnim(){return pickAnimationFor("gift")}
 function runAnimation(anim,draw){
@@ -211,7 +215,7 @@ function runAnimation(anim,draw){
  $("sceneCaption").textContent="SANTA IS SNEAKING IN…";setScrollResult("", "", "");
  launchCinema(scene,()=>{setScrollResult(giverName(draw.recipientId),giverName(draw.giverId),draw.giftNo);},Math.max(7600,Number(state.duration||8)*1000),()=>{
   showSavedResult(draw);btn.disabled=false;updateDrawActionLabel("🎁 TAP FOR NEXT GIFT");
- },"gift");
+ },"gift",anim);
 }
 function showSavedResult(d){
  $("drawStatus").textContent="GIFT DRAW RESULT";$("recipientName").textContent=giverName(state.currentRecipientId);$("paperNumber").textContent="✨";$("drawHint").textContent=`Draw #${d.seq} • ${d.animation||"Santa surprise"}`;

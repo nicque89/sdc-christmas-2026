@@ -1,5 +1,5 @@
-const CACHE = "sdc-christmas-v1-8-1";
-const CORE = ["./", "./index.html", "./styles.css", "./app.js", "./manifest.webmanifest", "./assets/sdc-original-transparent.png", "./assets/sdc-christmas-hero.webp", "./assets/sdc-christmas-icon-192.png", "./assets/sdc-christmas-icon-512.png", "./assets/santa-scroll-3d.webp", ...Array.from({length:9},(_,i)=>`./assets/cinema/frame-${String(i+1).padStart(2,"0")}.webp`)];
+const CACHE = "sdc-christmas-v1-8-2";
+const CORE = ["./", "./index.html", "./styles.css", "./app.js", "./manifest.webmanifest", "./assets/sdc-original-transparent.png", "./assets/sdc-christmas-hero.webp", "./assets/sdc-christmas-icon-192.png", "./assets/sdc-christmas-icon-512.png", "./assets/santa-scroll-3d.webp", ...Array.from({length:9},(_,i)=>`./assets/cinema/frame-${String(i+1).padStart(2,"0")}.webp`), ...Array.from({length:9},(_,i)=>`./assets/cinema/animation-02/frame-${String(i+1).padStart(2,"0")}.webp`), ...Array.from({length:9},(_,i)=>`./assets/cinema02/frame-${String(i+1).padStart(2,"0")}.webp`)];
 self.addEventListener("install", event => { event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(CORE)).then(()=>self.skipWaiting())); });
 self.addEventListener("activate", event => { event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())); });
 self.addEventListener("message", event => { if(event.data === "SKIP_WAITING") self.skipWaiting(); });
