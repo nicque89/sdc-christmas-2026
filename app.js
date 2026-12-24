@@ -227,11 +227,12 @@ function performDraw(){
  state.draws.push(draw);state.currentRecipientId=state.activeDrawPlan[state.draws.length]?.recipientId||null;
  let anim=pickAnim();draw.animation=anim.name;state.lastAnim=anim.index;save();runAnimation(anim,draw);
 }
-// Animation 01 and 02 are peers: both are randomly shuffled for FIRST and EVERY GIFT draw.
-// Each entry owns its own complete nine-frame asset sequence.
+// Animation 01, 02 and 03 are peers: all are randomly shuffled for FIRST and EVERY GIFT draw.
+// Each entry owns its own complete frame sequence in a dedicated folder.
 const animationRegistry=[
  {id:"animation-01",name:"Animation 01 — Classic Santa",index:0,triggers:["first","gift"],assets:Array.from({length:7},(_,i)=>`assets/cinema/frame-${String(i+1).padStart(2,"0")}.webp`)},
- {id:"animation-02",name:"Animation 02 — Santa's Gift Sack",index:1,triggers:["first","gift"],assets:Array.from({length:9},(_,i)=>`assets/cinema/animation-02/frame-${String(i+1).padStart(2,"0")}.webp`)}
+ {id:"animation-02",name:"Animation 02 — Santa's Gift Sack",index:1,triggers:["first","gift"],assets:Array.from({length:9},(_,i)=>`assets/cinema/animation-02/frame-${String(i+1).padStart(2,"0")}.webp`)},
+ {id:"animation-03",name:"Animation 03 — Santa's Magical Gift Reveal",index:2,triggers:["first","gift"],assets:Array.from({length:9},(_,i)=>`assets/cinema/animation-03/frame-${String(i+1).padStart(2,"0")}.webp`)}
 ];
 let animationBag=[];let lastPickedAnimationId=null;
 function pickAnimationFor(trigger){
