@@ -39,16 +39,41 @@ function performDraw(){
 }
 function pickAnim(){let choices=santaTypes.map((x,i)=>({...x,index:i}));if(state.noRepeatAnim&&state.lastAnim>=0&&choices.length>1)choices=choices.filter(x=>x.index!==state.lastAnim);return pick(choices)}
 function runAnimation(anim,draw){
- const btn=$("drawAction"),scene=$("stealScene");btn.disabled=true;btn.textContent="SANTA IS STEALING THE PAPER…";
- $("resultPanel").classList.add("hidden");$("drawStatus").textContent="PAPER DRAWN!";$("paperNumber").textContent="📜";$("drawHint").textContent="Watch closely… Santa is coming for the paper!";
- const santa=$("santaEmoji");santa.className="santa-emoji hidden";
- scene.className="steal-scene active steal-v"+(anim.index+1);$("sceneCaption").textContent=anim.name.toUpperCase()+" IS STEALING THE PAPER!";
+ const btn=$("drawAction"),scene=$("stealScene");
+ btn.disabled=true;btn.textContent="SANTA IS STEALING THE PAPER…";
+ $("resultPanel").classList.add("hidden");
+ $("drawStatus").textContent="PAPER DRAWN!";
+ $("paperNumber").textContent="📜";
+ $("drawHint").textContent="A hand reaches into the red sack… Santa is coming!";
+ $("santaEmoji").classList.add("hidden");
+
+ // Force the animation scene above Safari, navigation and the normal draw card.
+ document.body.classList.add("santa-animation-active","draw-mode");
+ scene.className="steal-scene";
+ scene.style.cssText="display:flex!important;position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;min-height:100vh!important;z-index:999999!important;visibility:visible!important;opacity:1!important;border-radius:0!important;overflow:hidden!important;";
+ $("sceneCaption").textContent=anim.name.toUpperCase()+" IS STEALING THE PAPER!";
  $("sceneHand").textContent=["🧤","🖐️","🤚","🧤","✋","🖐️","🤚","🧤","✋","🖐️"][anim.index];
  $("sceneSanta").textContent=["🎅","🎅🏻","🎅🏽","🎅","🎅🏻","🎅🏽","🎅","🎅🏻","🎅🏽","🎅"][anim.index];
+ $("scenePaper").textContent="📜";
+ // Restart all CSS keyframes deterministically on every draw.
  void scene.offsetWidth;
- const dur=state.duration*1000;
- setTimeout(()=>{$("drawFlash").classList.add("show");setTimeout(()=>$("drawFlash").classList.remove("show"),520)},Math.max(4700,dur-600));
- setTimeout(()=>{scene.className="steal-scene";showSavedResult(draw);btn.disabled=false;btn.textContent="🎁 NEXT GIFT / CONTINUE";},dur);
+ scene.classList.add("active","steal-v"+(anim.index+1));
+ const dur=Math.max(7200,Number(state.duration||8)*1000);
+ const flashAt=dur-650;
+ window.setTimeout(()=>{
+   const flash=$("drawFlash");
+   flash.style.cssText="display:block!important;position:fixed!important;inset:0!important;z-index:1000001!important;background:#fff!important;pointer-events:none!important;";
+   flash.classList.remove("show");void flash.offsetWidth;flash.classList.add("show");
+   window.setTimeout(()=>{flash.classList.remove("show");flash.style.cssText="";},650);
+ },flashAt);
+ window.setTimeout(()=>{
+   scene.className="steal-scene";
+   scene.style.cssText="";
+   document.body.classList.remove("santa-animation-active","draw-mode");
+   showSavedResult(draw);
+   btn.disabled=false;
+   btn.textContent="🎁 NEXT GIFT / CONTINUE";
+ },dur);
 }
 function showSavedResult(d){
  $("drawStatus").textContent="GIFT REVEALED!";$("recipientName").textContent=giverName(d.recipientId);$("paperNumber").textContent="✨";$("drawHint").textContent=`Draw #${d.seq} • ${d.animation||"Santa surprise"}`;

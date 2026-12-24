@@ -67,3 +67,18 @@ body.draw-mode .result-panel{width:min(92%,430px);margin:12px auto 0}
 body.draw-mode .stage-foot{position:absolute;bottom:max(22px,env(safe-area-inset-bottom));left:0;right:0}
 @media(max-width:600px){body.draw-mode .draw-stage{padding-left:14px;padding-right:14px}.scene-caption{top:15%}}
 @media(prefers-reduced-motion:reduce){.scene-hand,.scene-paper,.scene-santa,.scene-sack,.scene-sparkle{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+
+/* V1.1A HOTFIX: force the Santa sequence to be a true full-screen overlay on iOS Safari */
+#stealScene.active{
+ display:flex!important;position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;
+ min-height:100vh!important;z-index:999999!important;visibility:visible!important;opacity:1!important;
+ border-radius:0!important;overflow:hidden!important;isolation:isolate!important;
+}
+#stealScene.active .scene-sack{animation:sackPulse 1.15s ease-in-out infinite!important}
+#stealScene.active .scene-hand{animation:handIntoSack 2.1s ease-in-out forwards!important}
+#stealScene.active .scene-paper{animation:paperLift 1.2s ease-out 1.7s forwards,paperTakeRun 1.45s ease-in 3.8s forwards!important}
+#stealScene.active .scene-santa{animation-duration:3.1s!important;animation-fill-mode:forwards!important}
+#drawFlash.show{z-index:1000001!important;display:block!important}
+body.santa-animation-active{overflow:hidden!important;overscroll-behavior:none!important}
+body.santa-animation-active .topbar,
+body.santa-animation-active .bottom-nav{visibility:hidden!important}

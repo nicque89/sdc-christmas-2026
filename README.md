@@ -1,4 +1,4 @@
-# SDC Christmas 2026 – Gift Exchange (V1.1)
+# SDC Christmas 2026 – Gift Exchange (V1.1A)
 
 ## What's included
 - Standalone mobile-first Progressive Web App (PWA)
@@ -38,9 +38,12 @@
 ## Future enhancements
 Possible later improvements: dead-end-safe assignment validation, admin PIN, cloud database and live sync across devices, controlled admin correction/audit log, and dedicated rendered Santa video assets.
 
-## V1.1 fixes
+## V1.1A fixes
 - Each physical gift now receives a unique sequential gift number (e.g. quantity 3 = 001–003).
 - Gift number is shown in the giver list, draw reveal, remaining gift pool, CSV export, and final results.
 - Live draw now plays a staged hand-to-sack, paper-lift, Santa-steals-and-runs sequence with 10 randomized Santa escape variations and a white flash before reveal.
 - Draw screen switches to an immersive full-screen layout with an exit control.
 - Service worker cache version bumped to prevent stale V1 assets from persisting.
+
+
+V1.1A hotfix: iOS Safari full-screen Santa paper-steal overlay, forced animation visibility, navigation suppression during animation, and white-flash reveal.
