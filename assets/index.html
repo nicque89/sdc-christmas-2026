@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#102a23">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SDC Christmas">
+  <meta name="description" content="SDC Christmas 2026 Gift Exchange">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/sdc-christmas-icon-192.png">
+  <link rel="icon" href="assets/sdc-christmas-icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+  <title>SDC Christmas 2026 – Gift Exchange V1.5</title>
+</head>
+<body>
+  <div class="snow-layer" aria-hidden="true"></div>
+  <header class="topbar">
+    <button class="brand" data-page="home" aria-label="Go to home">
+      <img src="assets/sdc-original-transparent.png" alt="Sabah Diecast Club logo" onerror="this.style.display='none'">
+      <span><b>SDC CHRISTMAS</b><small>GIFT EXCHANGE 2026</small></span>
+    </button>
+    <button id="adminBadge" class="admin-badge" title="Admin mode">ADMIN</button>
+  </header>
+
+  <main>
+    <section id="page-home" class="page active">
+      <div class="hero">
+        <img src="assets/sdc-christmas-hero.webp" alt="SDC Christmas banner">
+        <div class="hero-copy">
+          <span class="eyebrow">SABAH DIECAST CLUB PRESENTS</span>
+          <h1>CHRISTMAS<br><em>GIFT EXCHANGE</em></h1>
+          <p>One community. Many gifts. One Christmas.</p>
+          <button class="primary" data-page="draw">🎁 OPEN GIFT EXCHANGE</button>
+        </div>
+      </div>
+      <div class="stats-grid">
+        <article class="stat"><span>GIFT GIVERS</span><strong id="homeGivers">0</strong></article>
+        <article class="stat"><span>TOTAL GIFTS</span><strong id="homeTotal">0</strong></article>
+        <article class="stat"><span>GIFTS DRAWN</span><strong id="homeDrawn">0</strong></article>
+        <article class="stat"><span>REMAINING</span><strong id="homeRemaining">0</strong></article>
+      </div>
+      <div class="panel">
+        <div class="panel-heading"><div><span class="eyebrow">EVENT CONTROL</span><h2>Ready for the exchange?</h2></div><span class="live-dot">● V1.5</span></div>
+        <div class="quick-actions">
+          <button class="action-card" data-page="givers"><span>🎁</span><b>Gift Givers</b><small>Register names & quantities</small></button>
+          <button class="action-card" data-page="setup"><span>⚙️</span><b>Draw Setup</b><small>Event & draw settings</small></button>
+          <button class="action-card" data-page="draw"><span>🎅</span><b>Live Draw</b><small>Start the chain draw</small></button>
+          <button class="action-card" data-page="results"><span>📋</span><b>Results</b><small>Export final records</small></button>
+        </div>
+      </div>
+      <p class="note">V1.5 stores data on this device/browser. Use the same device throughout the event. Cloud sync and multi-device live updates are not included yet.</p>
+    </section>
+
+    <section id="page-givers" class="page">
+      <div class="page-title"><span class="eyebrow">ADMIN • REGISTRATION</span><h1>🎁 Gift Givers</h1><p>Register each contributor and the number of gifts they bring.</p></div>
+      <div class="panel form-grid">
+        <label>Contributor name<input id="giverName" maxlength="50" placeholder="e.g. Nick"></label>
+        <label>Gift quantity<input id="giverQty" type="number" min="1" max="30" value="1"></label>
+        <button id="addGiver" class="primary">＋ Add Gift Giver</button>
+        <p class="small muted">Every physical gift receives its own unique number in sequence. Example: quantity 3 = gift numbers 001–003.</p>
+      </div>
+      <div class="stats-grid compact">
+        <article class="stat"><span>CONTRIBUTORS</span><strong id="giverCount">0</strong></article>
+        <article class="stat"><span>GIFT UNITS</span><strong id="giftCount">0</strong></article>
+      </div>
+      <div class="panel"><div class="panel-heading"><h2>Contributor List</h2><button id="clearGivers" class="text-button danger">Clear all</button></div><div id="giverList" class="table-wrap"></div></div>
+    </section>
+
+    <section id="page-setup" class="page">
+      <div class="page-title"><span class="eyebrow">ADMIN • CONFIGURATION</span><h1>⚙️ Draw Setup</h1><p>Set event details before the first draw.</p></div>
+      <div class="panel form-grid">
+        <label>Event name<input id="eventName" value="SDC CHRISTMAS 2026"></label>
+        <label>Event date<input id="eventDate" type="date"></label>
+        <label>Animation duration<select id="duration"><option value="8">8 seconds (recommended)</option><option value="6">6 seconds</option><option value="10">10 seconds</option></select></label>
+        <label>Sound effects<select id="sound"><option value="on">Sound ON</option><option value="off">Sound OFF</option></select></label>
+        <label class="check"><input id="noRepeatAnim" type="checkbox" checked> Avoid same Santa animation twice in a row</label>
+        <label class="check"><input id="noReciprocal" type="checkbox"> Avoid immediate reciprocal pairing where possible</label>
+        <button id="saveSetup" class="primary">Save Settings</button>
+        <p class="small muted">Settings can be changed before drawing starts. Once the first draw is made, event identity and draw records are locked.</p>
+      </div>
+      <div class="panel"><h2>Draw rules – V1.5</h2><ul class="rules"><li>Admin starts by drawing the first recipient from registered contributors.</li><li>The current recipient taps TAP YOUR GIFT to draw one available gift unit.</li><li>The giver cannot be the same person as the current recipient.</li><li>The same giver-recipient pairing cannot repeat.</li><li>The selected giver becomes the next recipient in the chain.</li><li>A giver may be selected multiple times, up to their remaining gift quantity.</li></ul></div>
+    </section>
+
+    <section id="page-draw" class="page draw-page">
+      <div class="page-title draw-title"><span class="eyebrow">LIVE EXPERIENCE • V1.5</span><h1>🎄 Live Gift Draw</h1><p>One tap. One locked result. Let Santa do the rest.</p></div>
+      <div class="draw-stage" id="drawStage">
+        <button id="exitDraw" class="exit-draw" aria-label="Exit full-screen draw">✕</button>
+        <div class="stage-stars">✦　❄　✧　❄　✦</div>
+        <div class="steal-scene" id="stealScene" aria-hidden="true">
+          <div class="cinema-caption" id="sceneCaption">SANTA IS SNEAKING IN…</div>
+          <div class="cinema-snow"></div>
+          <svg class="cinema-art" viewBox="0 0 900 650" role="img" aria-label="Santa sneaks to a gift sack and steals a scroll">
+            <defs>
+              <linearGradient id="sackRed" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f05b58"/><stop offset=".55" stop-color="#b51f31"/><stop offset="1" stop-color="#651522"/></linearGradient>
+              <linearGradient id="goldMetal" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff0ad"/><stop offset=".5" stop-color="#d7a43e"/><stop offset="1" stop-color="#8e5d1c"/></linearGradient>
+              <linearGradient id="scrollPaper" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff6d7"/><stop offset="1" stop-color="#dfbd78"/></linearGradient>
+              <filter id="softGlow"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            </defs>
+            <ellipse cx="450" cy="570" rx="300" ry="28" fill="#000" opacity=".25"/>
+            <g class="cinema-sack">
+              <path d="M285 360 Q300 300 365 310 Q450 275 535 310 Q600 300 615 360 L650 540 Q450 595 250 540Z" fill="url(#sackRed)" stroke="#e7bd68" stroke-width="9"/>
+              <path d="M300 360 Q450 300 600 360 Q580 405 450 390 Q320 405 300 360Z" fill="#711827" stroke="#f5d98e" stroke-width="8"/>
+              <path d="M325 330 Q450 290 575 330" fill="none" stroke="#f8d88b" stroke-width="12" stroke-linecap="round"/>
+              <path d="M350 325 Q450 355 550 325" fill="none" stroke="#8a5b20" stroke-width="8"/>
+              <path d="M420 315 Q400 350 430 370 M480 315 Q500 350 470 370" stroke="#f5d17b" stroke-width="8" fill="none"/>
+            </g>
+            <g class="cinema-scroll" id="cinemaScroll">
+              <rect x="385" y="130" width="130" height="270" rx="7" fill="url(#scrollPaper)" stroke="#9d6b25" stroke-width="5"/>
+              <rect x="370" y="118" width="160" height="24" rx="12" fill="url(#goldMetal)" stroke="#7d501b" stroke-width="4"/>
+              <rect x="370" y="390" width="160" height="24" rx="12" fill="url(#goldMetal)" stroke="#7d501b" stroke-width="4"/>
+              <text x="450" y="190" text-anchor="middle" font-size="17" font-weight="800" fill="#8d1f2b">GIFT EXCHANGE</text>
+              <text id="scrollReceiver" x="450" y="245" text-anchor="middle" font-size="25" font-weight="900" fill="#173b2d">RECEIVER</text>
+              <text x="450" y="285" text-anchor="middle" font-size="15" fill="#8d1f2b">GIVER</text>
+              <text id="scrollGiver" x="450" y="320" text-anchor="middle" font-size="25" font-weight="900" fill="#a51f2d">GIVER</text>
+              <text id="scrollGiftNo" x="450" y="365" text-anchor="middle" font-size="22" font-weight="900" fill="#173b2d">GIFT 001</text>
+            </g>
+            <g class="cinema-arm" id="cinemaArm"><path d="M565 270 Q525 285 500 350 Q480 390 455 385" fill="none" stroke="#a51d2c" stroke-width="55" stroke-linecap="round"/><path d="M455 385 Q420 385 414 350 Q415 325 440 325 Q465 330 466 352" fill="#f0c4a0" stroke="#e9d5c2" stroke-width="7"/></g>
+            <g class="cinema-santa" id="cinemaSanta">
+              <ellipse cx="185" cy="480" rx="62" ry="30" fill="#241b1a"/><ellipse cx="300" cy="480" rx="62" ry="30" fill="#241b1a"/>
+              <path d="M150 365 Q235 330 330 370 L350 465 Q235 500 130 465Z" fill="#b91f2d" stroke="#f5e6d1" stroke-width="17"/>
+              <path d="M155 390 Q235 420 330 390" stroke="#f5e6d1" stroke-width="22" fill="none"/>
+              <rect x="220" y="425" width="55" height="35" rx="7" fill="url(#goldMetal)" stroke="#50351d" stroke-width="6"/>
+              <path d="M155 385 Q95 410 90 345" stroke="#b91f2d" stroke-width="48" stroke-linecap="round" fill="none"/><path d="M90 345 Q65 320 88 300" stroke="#f1c6a7" stroke-width="36" stroke-linecap="round" fill="none"/>
+              <path d="M325 385 Q390 355 420 330" stroke="#b91f2d" stroke-width="48" stroke-linecap="round" fill="none"/>
+              <circle cx="235" cy="275" r="91" fill="#f0c6a6" stroke="#fff" stroke-width="9"/>
+              <path d="M150 270 Q160 165 255 165 Q330 175 325 260 Q285 220 245 230 Q195 245 150 270Z" fill="#fff"/>
+              <path d="M150 205 Q160 120 265 135 Q330 150 310 215 Q270 180 220 195Z" fill="#b91f2d" stroke="#f4e6d7" stroke-width="16"/>
+              <circle cx="150" cy="195" r="22" fill="#fff"/><circle cx="205" cy="265" r="8" fill="#32251f"/><circle cx="270" cy="265" r="8" fill="#32251f"/>
+              <path d="M210 315 Q250 340 282 310" stroke="#7b2527" stroke-width="9" fill="none" stroke-linecap="round"/>
+              <path d="M175 290 Q230 345 295 290 Q295 365 235 370 Q180 360 175 290Z" fill="#fff"/>
+            </g>
+          </svg>
+          <div class="cinema-floor-sparkles">✦　✧　❄　✦　✧</div>
+          <div class="cinema-flash" id="cinemaFlash"></div>
+        </div>
+        <div class="santa-emoji" id="santaEmoji">🎅</div>
+        <div class="stage-kicker">SDC CHRISTMAS 2026</div>
+        <div id="drawStatus" class="draw-status">READY TO START?</div>
+        <div id="recipientName" class="recipient-name">—</div>
+        <div id="paperNumber" class="paper-number">🎁</div>
+        <p id="drawHint" class="draw-hint">Admin starts the first recipient draw.</p>
+        <button id="drawAction" class="draw-button">🎅 START DRAW</button><button id="resetTapTest" class="reset-tap-test">↺ RESET TAP TEST (DUMMY)</button>
+        <div id="resultPanel" class="result-panel hidden"><div class="result-person"><span>🎁 RECIPIENT</span><strong id="resultRecipient">RECIPIENT NAME</strong></div><div class="result-person giver"><span>🎅 GIVER</span><strong id="resultGiver">GIVER NAME</strong></div><small id="resultUnit">GIFT NO. 001</small><strong id="resultNo" class="result-number">GIFT NO. 001</strong></div>
+        <div class="stage-foot">❄ MERRY CHRISTMAS • SABAH DIECAST CLUB ❄</div>
+      </div>
+      <div class="stats-grid compact">
+        <article class="stat"><span>AVAILABLE</span><strong id="drawAvailable">0</strong></article>
+        <article class="stat"><span>DRAWN</span><strong id="drawDone">0</strong></article>
+        <article class="stat"><span>GIVERS LEFT</span><strong id="drawGiversLeft">0</strong></article>
+      </div>
+      <div class="panel draw-pool"><div class="panel-heading"><h2>Remaining Gift Pool</h2><span class="small muted">Live on this device</span></div><div id="poolList" class="pool-list"></div></div>
+      <div class="admin-controls draw-admin-controls"><button id="nextStart" class="secondary">Admin: Start / Reset Event</button><button id="resetDraw" class="secondary">RESET DRAW (KEEP GIVERS)</button><button id="loadDummyQC" class="secondary">LOAD DUMMY QC DATA</button><button id="resetDummyQC" class="secondary">RESET DUMMY QC / CLEAR ALL</button><button id="skipAnimation" class="secondary">Admin: Reveal saved result</button></div>
+      <p class="note warning">V1.5 demo mode: this is a local single-device app. Admin controls are not password-protected yet. Keep the device with the event host.</p>
+    </section>
+
+    <section id="page-results" class="page">
+      <div class="page-title"><span class="eyebrow">OFFICIAL EVENT RECORD</span><h1>📋 Exchange Results</h1><p>Use the actual saved draw records. No re-randomization.</p></div>
+      <div class="stats-grid compact">
+        <article class="stat"><span>GIFT UNITS</span><strong id="resultTotal">0</strong></article>
+        <article class="stat"><span>COMPLETED</span><strong id="resultDrawn">0</strong></article>
+        <article class="stat"><span>REMAINING</span><strong id="resultLeft">0</strong></article>
+      </div>
+      <div class="panel"><div class="panel-heading"><h2>Giver → Recipient</h2><button id="exportCsv" class="text-button">Export CSV</button></div><div id="resultsTable" class="table-wrap"></div><button id="shareText" class="secondary full">Copy results for group post</button><button id="printResults" class="secondary full">Print / Save PDF</button></div>
+    </section>
+
+    <section id="page-settings" class="page">
+      <div class="page-title"><span class="eyebrow">APP INFORMATION</span><h1>📱 Settings & Install</h1><p>Add SDC Christmas to your phone Home Screen.</p></div>
+      <div class="panel">
+        <h2>Install on iPhone</h2>
+        <ol><li>Open the published app in Safari.</li><li>Tap the Share icon.</li><li>Choose <b>Add to Home Screen</b>.</li><li>Tap Add. The SDC Christmas icon appears on your Home Screen.</li></ol>
+        <h2>Install on Android</h2>
+        <ol><li>Open the app in Chrome.</li><li>Open the browser menu.</li><li>Choose <b>Install app</b> or <b>Add to Home Screen</b>.</li></ol>
+        <p class="note">PWA installation requires HTTPS hosting. GitHub Pages supports HTTPS.</p>
+      </div>
+      <div class="panel"><h2>Data & backup</h2><p>Use Export CSV on the Results page to keep a backup. V1 uses browser local storage; clearing browser data can erase the event records.</p><button id="backupJson" class="secondary full">Download full JSON backup</button><button id="restoreJson" class="secondary full">Restore JSON backup</button><input id="restoreFile" type="file" accept="application/json" hidden></div>
+      <div class="panel"><h2>About V1.5</h2><p>New standalone SDC Christmas app. Separate from NP Sales Tracker. No shared code, repository or database.</p><p class="small muted">Version 1.5.0 • SDC Christmas Gift Exchange</p></div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button data-page="home" class="selected">⌂<small>Home</small></button>
+    <button data-page="givers">🎁<small>Givers</small></button>
+    <button data-page="draw">🎅<small>Draw</small></button>
+    <button data-page="results">▤<small>Results</small></button>
+    <button data-page="settings">⚙<small>More</small></button>
+  </nav>
+  <div id="toast" class="toast" role="status"></div>
+  <div id="flash" class="flash hidden"></div>
+  <div id="drawFlash" class="draw-flash" aria-hidden="true"></div>
+  <script src="app.js"></script>
+</body>
+</html>

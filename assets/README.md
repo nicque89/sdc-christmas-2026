@@ -1,0 +1,32 @@
+# SDC Christmas 2026 – Gift Exchange (V1.5)
+
+## V1.5 updates
+- Full-screen result reveal with large, high-visibility RECIPIENT and GIVER names.
+- Compact next-gift action remains visible below the result.
+- FIRST RECIPIENT reveal also uses the full-screen result layout.
+- Ten lightweight random Santa choreography variations, including different entrances, exits, spins, drops, peeks and scroll movements.
+- Random result is saved before animation starts; animation cannot change the draw result.
+- Service-worker cache version bumped to V1.5.
+
+## Included app features
+- Standalone mobile-first Progressive Web App (PWA).
+- SDC Christmas homepage and hero banner.
+- Gift giver registration with sequential numbering and per-person quantity.
+- Gift unit pool and chain draw.
+- Weighted random selection by remaining gift units.
+- Excludes self-gifts and duplicate giver → recipient pairs.
+- Result history, CSV export, copy-to-group text, print/save PDF.
+- JSON backup/restore.
+
+## Important notes
+- Data is stored on this browser/device only (localStorage). Use the same device throughout the event.
+- No cloud database, account login, multi-device synchronization or remote admin access.
+- Admin controls are not password-protected.
+- The ten variations use lightweight CSS choreography on the existing illustrated SVG Santa and scroll assets. They are not ten separate photorealistic 3D video renders; this keeps the ZIP and loading light.
+- If the no-reciprocal rule leaves no alternative, the app may fall back to a non-reciprocal eligible pair while still preventing self-gifting and duplicate exact pairs. If no valid gift remains, admin intervention is required.
+
+## Deploy with GitHub Pages
+1. Extract this ZIP.
+2. Upload the contents of `SDC_Christmas_V1_5` to the root of your GitHub repository.
+3. In repository Settings → Pages, choose Deploy from a branch → `main` → `/ (root)` → Save.
+4. Open the published URL in Safari on iPhone → Share → Add to Home Screen.
