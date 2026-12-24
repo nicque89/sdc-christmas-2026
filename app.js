@@ -40,11 +40,11 @@ function runFirstRecipientAnimation(recipientId){
 }
 function setScrollResult(receiver,giver,no){$("scrollReceiver").textContent=String(receiver||"").toUpperCase();$("scrollGiver").textContent=String(giver||"").toUpperCase();$("scrollGiftNo").textContent=no?"GIFT NO. "+String(no).padStart(3,"0"):"";}
 function launchCinema(scene,revealFn,duration,onDone){
- const variation=Math.floor(Math.random()*10);
+ const variation=0; // V1.6A: Classic Santa Reveal only; additional variations will be added after approval.
  document.body.classList.add("santa-animation-active","draw-mode");scene.className="steal-scene variation-"+variation;
  scene.style.cssText="display:flex!important;position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;min-height:100vh!important;z-index:999999!important;visibility:visible!important;opacity:1!important;border-radius:0!important;overflow:hidden!important;";
  void scene.offsetWidth;scene.classList.add("active");
- const steps=[[250,"sneak"],[1350,"reach"],[2700,"search"],[3900,"steal"],[5000,"run"]];
+ const steps=[[180,"sneak"],[1050,"reach"],[2200,"search"],[3900,"steal"],[5050,"run"]];
  steps.forEach(([t,c])=>setTimeout(()=>scene.classList.add(c),t));
  setTimeout(()=>{revealFn();scene.classList.add("scroll-open");},duration-900);
  setTimeout(()=>{$("cinemaFlash").classList.add("flash-on");},duration-350);
@@ -68,7 +68,7 @@ function performDraw(){
  let anim=pickAnim();draw.animation=anim.name;state.lastAnim=anim.index;save();
  runAnimation(anim,draw);
 }
-function pickAnim(){let choices=santaTypes.map((x,i)=>({...x,index:i}));if(state.noRepeatAnim&&state.lastAnim>=0&&choices.length>1)choices=choices.filter(x=>x.index!==state.lastAnim);return pick(choices)}
+function pickAnim(){return {...santaTypes[0],index:0,name:"Classic Santa Reveal"}}
 function runAnimation(anim,draw){
  const btn=$("drawAction"),scene=$("stealScene");btn.disabled=true;btn.textContent="SANTA IS STEALING THE SCROLL…";
  $("resultPanel").classList.add("hidden");$("drawStatus").textContent="SANTA STOLE THE SCROLL!";$("santaEmoji").classList.add("hidden");

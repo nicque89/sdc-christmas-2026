@@ -12,14 +12,14 @@
   <link rel="apple-touch-icon" href="assets/sdc-christmas-icon-192.png">
   <link rel="icon" href="assets/sdc-christmas-icon-192.png">
   <link rel="stylesheet" href="styles.css">
-  <title>SDC Christmas 2026 – Gift Exchange V1.6</title>
+  <title>SDC Christmas 2026 – Gift Exchange V1.6A</title>
 </head>
 <body>
   <div class="snow-layer" aria-hidden="true"></div>
   <header class="topbar">
     <button class="brand" data-page="home" aria-label="Go to home">
       <img src="assets/sdc-original-transparent.png" alt="Sabah Diecast Club logo" onerror="this.style.display='none'">
-      <span class="brand-copy"><b>SDC CHRISTMAS</b><small>GIFT EXCHANGE 2026</small><i class="version-tag">V1.6</i></span>
+      <span class="brand-copy"><b>SDC CHRISTMAS</b><small>GIFT EXCHANGE 2026</small><i class="version-tag">V1.6A</i></span>
     </button>
     <button id="adminBadge" class="admin-badge" title="Admin mode">ADMIN</button>
   </header>
@@ -42,7 +42,7 @@
         <article class="stat"><span>REMAINING</span><strong id="homeRemaining">0</strong></article>
       </div>
       <div class="panel">
-        <div class="panel-heading"><div><span class="eyebrow">EVENT CONTROL</span><h2>Ready for the exchange?</h2></div><span class="live-dot">● V1.6</span></div>
+        <div class="panel-heading"><div><span class="eyebrow">EVENT CONTROL</span><h2>Ready for the exchange?</h2></div><span class="live-dot">● V1.6A</span></div>
         <div class="quick-actions">
           <button class="action-card" data-page="givers"><span>🎁</span><b>Gift Givers</b><small>Register names & quantities</small></button>
           <button class="action-card" data-page="setup"><span>⚙️</span><b>Draw Setup</b><small>Event & draw settings</small></button>
@@ -50,7 +50,7 @@
           <button class="action-card" data-page="results"><span>📋</span><b>Results</b><small>Export final records</small></button>
         </div>
       </div>
-      <p class="note">V1.6 stores data on this device/browser. Use the same device throughout the event. Cloud sync and multi-device live updates are not included yet.</p>
+      <p class="note">V1.6A stores data on this device/browser. Use the same device throughout the event. Cloud sync and multi-device live updates are not included yet.</p>
     </section>
 
     <section id="page-givers" class="page">
@@ -80,11 +80,11 @@
         <button id="saveSetup" class="primary">Save Settings</button>
         <p class="small muted">Settings can be changed before drawing starts. Once the first draw is made, event identity and draw records are locked.</p>
       </div>
-      <div class="panel"><h2>Draw rules – V1.6</h2><ul class="rules"><li>Admin starts by drawing the first recipient from registered contributors.</li><li>The current recipient taps TAP YOUR GIFT to draw one available gift unit.</li><li>The giver cannot be the same person as the current recipient.</li><li>The same giver-recipient pairing cannot repeat.</li><li>The selected giver becomes the next recipient in the chain.</li><li>A giver may be selected multiple times, up to their remaining gift quantity.</li></ul></div>
+      <div class="panel"><h2>Draw rules – V1.6A</h2><ul class="rules"><li>Admin starts by drawing the first recipient from registered contributors.</li><li>The current recipient taps TAP YOUR GIFT to draw one available gift unit.</li><li>The giver cannot be the same person as the current recipient.</li><li>The same giver-recipient pairing cannot repeat.</li><li>The selected giver becomes the next recipient in the chain.</li><li>A giver may be selected multiple times, up to their remaining gift quantity.</li></ul></div>
     </section>
 
     <section id="page-draw" class="page draw-page">
-      <div class="page-title draw-title"><span class="eyebrow">LIVE EXPERIENCE • V1.6</span><h1>🎄 Live Gift Draw</h1><p>One tap. One locked result. Let Santa do the rest.</p></div>
+      <div class="page-title draw-title"><span class="eyebrow">LIVE EXPERIENCE • V1.6A</span><h1>🎄 Live Gift Draw</h1><p>One tap. One locked result. Let Santa do the rest.</p></div>
       <div class="draw-stage" id="drawStage">
         <button id="exitDraw" class="exit-draw" aria-label="Exit full-screen draw">✕</button>
         <div class="stage-stars">✦　❄　✧　❄　✦</div>
@@ -116,7 +116,7 @@
               <text id="scrollGiver" x="450" y="320" text-anchor="middle" font-size="25" font-weight="900" fill="#a51f2d">GIVER</text>
               <text id="scrollGiftNo" x="450" y="365" text-anchor="middle" font-size="22" font-weight="900" fill="#173b2d">GIFT 001</text>
             </g>
-            <g class="cinema-arm" id="cinemaArm"><path d="M565 270 Q525 285 500 350 Q480 390 455 385" fill="none" stroke="#a51d2c" stroke-width="55" stroke-linecap="round"/><path d="M455 385 Q420 385 414 350 Q415 325 440 325 Q465 330 466 352" fill="#f0c4a0" stroke="#e9d5c2" stroke-width="7"/></g>
+            <g class="cinema-arm" id="cinemaArm"><path d="M565 250 Q535 275 505 330 Q485 365 455 375" fill="none" stroke="#a51d2c" stroke-width="62" stroke-linecap="round"/><path d="M455 375 Q425 382 410 358 Q398 338 414 320 Q430 305 448 320 L465 338 Q477 355 455 375Z" fill="#fffaf0" stroke="#d9c9b5" stroke-width="8"/><path d="M420 330 Q435 342 447 357 M434 320 Q447 335 457 349" fill="none" stroke="#e4d8c8" stroke-width="5" stroke-linecap="round"/></g>
             <image class="cinema-santa" id="cinemaSanta" href="assets/santa-scroll-3d.webp" x="90" y="65" width="390" height="520" preserveAspectRatio="xMidYMid meet" />
           </svg>
           <div class="cinema-floor-sparkles">✦　✧　❄　✦　✧</div>
@@ -139,7 +139,7 @@
       </div>
       <div class="panel draw-pool"><div class="panel-heading"><h2>Remaining Gift Pool</h2><span class="small muted">Live on this device</span></div><div id="poolList" class="pool-list"></div></div>
       <div class="admin-controls draw-admin-controls"><button id="nextStart" class="secondary">Admin: Start / Reset Event</button><button id="resetDraw" class="secondary">RESET DRAW (KEEP GIVERS)</button><button id="loadDummyQC" class="secondary">LOAD DUMMY QC DATA</button><button id="resetDummyQC" class="secondary">RESET DUMMY QC / CLEAR ALL</button><button id="skipAnimation" class="secondary">Admin: Reveal saved result</button></div>
-      <p class="note warning">V1.6 demo mode: this is a local single-device app. Admin controls are not password-protected yet. Keep the device with the event host.</p>
+      <p class="note warning">V1.6A demo mode: this is a local single-device app. Admin controls are not password-protected yet. Keep the device with the event host.</p>
     </section>
 
     <section id="page-results" class="page">

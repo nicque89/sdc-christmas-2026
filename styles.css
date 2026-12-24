@@ -233,3 +233,31 @@ body.santa-animation-active .cinema-floor-sparkles{bottom:calc(var(--sdc-safe-bo
 .steal-scene.variation-7 .cinema-santa{animation-name:santaPeek}
 .steal-scene.variation-8 .cinema-santa{animation-name:santaFlyOut}
 .steal-scene.variation-9 .cinema-santa{animation-name:santaGrand}
+
+/* V1.6A — CLASSIC SANTA REVEAL / PORTRAIT FULL-SCREEN */
+#stealScene.active{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;height:100svh!important;min-height:100svh!important;max-height:100svh!important;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)!important;display:flex!important;align-items:center!important;justify-content:center!important;border-radius:0!important;overflow:hidden!important;background:radial-gradient(ellipse at 50% 42%,#285f48 0%,#102a23 58%,#04130e 100%)!important;z-index:2147483000!important}
+#stealScene.active:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 72%,#d69b3b22,transparent 48%),linear-gradient(180deg,#06181022,#020b08a8);pointer-events:none;z-index:0}
+#stealScene.active .cinema-caption{top:max(22px,calc(env(safe-area-inset-top) + 18px));font-size:clamp(17px,4.5vw,25px);z-index:30}
+#stealScene.active .cinema-art{position:relative;width:min(100vw,62.5vh);height:auto;max-width:100vw;max-height:78svh;aspect-ratio:900/650;z-index:3;overflow:visible}
+#stealScene.active .cinema-sack{transform-origin:50% 55%}
+#stealScene.active .cinema-arm{opacity:0;transform-box:fill-box;transform-origin:70% 10%;animation:none}
+#stealScene.active.reach .cinema-arm{opacity:1;animation:classicHandReach 2.6s cubic-bezier(.4,0,.2,1) both}
+#stealScene.active.search .cinema-arm{opacity:1;animation:classicHandSearch 1.55s ease-in-out both}
+#stealScene.active.steal .cinema-arm{opacity:1;animation:classicHandLift .95s ease-out both}
+#stealScene.active .cinema-scroll{opacity:0;transform-box:fill-box;transform-origin:50% 100%;animation:none}
+#stealScene.active.steal .cinema-scroll{opacity:1;animation:classicScrollLift 1.05s cubic-bezier(.2,.8,.2,1) both}
+#stealScene.active .cinema-santa{opacity:0;transform-box:fill-box;transform-origin:50% 55%;animation:none}
+#stealScene.active.run .cinema-santa{opacity:1;animation:classicSantaPresent 2.2s cubic-bezier(.15,.75,.2,1) both}
+#stealScene.active.run .cinema-scroll{opacity:0}
+#stealScene.active.scroll-open .cinema-art{opacity:.18;transform:scale(.92);transition:opacity .5s,transform .7s}
+#stealScene.active.scroll-open .cinema-scroll{opacity:1;animation:scrollUnfurl 1.1s cubic-bezier(.2,.8,.2,1) forwards}
+#stealScene.active .cinema-floor-sparkles{bottom:max(26px,calc(env(safe-area-inset-bottom) + 20px));z-index:4}
+#stealScene.active .cinema-snow{position:absolute;inset:0;z-index:1;pointer-events:none}
+#stealScene.active .cinema-flash{z-index:50}
+@keyframes classicHandReach{0%{opacity:0;transform:translate(35px,-100px) rotate(-24deg)}35%{opacity:1;transform:translate(0,35px) rotate(7deg)}100%{opacity:1;transform:translate(-4px,115px) rotate(12deg)}}
+@keyframes classicHandSearch{0%{transform:translate(-4px,115px) rotate(12deg)}25%{transform:translate(-18px,130px) rotate(-13deg)}50%{transform:translate(12px,125px) rotate(15deg)}75%{transform:translate(-8px,135px) rotate(-8deg)}100%{transform:translate(0,110px) rotate(5deg)}}
+@keyframes classicHandLift{0%{transform:translate(0,110px) rotate(5deg)}100%{transform:translate(-10px,-28px) rotate(-4deg)}}
+@keyframes classicScrollLift{0%{opacity:0;transform:translate(0,135px) scale(.3) rotate(-12deg)}65%{opacity:1;transform:translate(-4px,-15px) scale(.88) rotate(4deg)}100%{opacity:1;transform:translate(0,-35px) scale(1) rotate(0)}}
+@keyframes classicSantaPresent{0%{opacity:0;transform:translate(-230px,90px) scale(.48)}45%{opacity:1;transform:translate(-85px,25px) scale(.88)}75%{opacity:1;transform:translate(-15px,-5px) scale(1.18)}100%{opacity:1;transform:translate(0,-15px) scale(1.28)}}
+@media(orientation:landscape){#stealScene.active .cinema-art{width:min(100vw,62.5vh);max-height:78svh}}
+@media(prefers-reduced-motion:reduce){#stealScene.active .cinema-arm,#stealScene.active .cinema-scroll,#stealScene.active .cinema-santa{animation-duration:.01ms!important}}
