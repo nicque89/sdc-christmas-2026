@@ -28,21 +28,23 @@ $("skipAnimation").onclick=()=>{if(!state.draws.length)return showToast("No save
 function pick(arr){return arr[Math.floor(Math.random()*arr.length)]}
 function startFirstRecipientDraw(){if(state.givers.length<2||totalGifts()<2)return showToast("At least 2 people and 2 gift units are required.");state.started=true;state.firstRecipientId=pick(state.givers.map(g=>g.id));state.currentRecipientId=state.firstRecipientId;save();runFirstRecipientAnimation(state.firstRecipientId)}
 function runFirstRecipientAnimation(recipientId){
- const scene=$("stealScene"),btn=$("drawAction");btn.disabled=true;btn.textContent="SANTA IS PICKING…";
+ const scene=$("stealScene"),btn=$("drawAction");
+ const anim=pickAnim(); state.lastAnim=anim.index; save();btn.disabled=true;btn.textContent="SANTA IS PICKING…";
  $("resultPanel").classList.add("hidden");$("drawStatus").textContent="FIRST RECIPIENT DRAW";$("recipientName").textContent="WHO WILL START?";
  $("drawHint").textContent="Santa is sneaking in to steal the name scroll…";$("sceneCaption").textContent="WHO WILL BE THE FIRST RECIPIENT?";
  setScrollResult("FIRST RECIPIENT", "", "");
  launchCinema(scene,()=>{ $("scrollReceiver").textContent=giverName(recipientId).toUpperCase();$("scrollGiver").textContent="FIRST PICK";$("scrollGiftNo").textContent="LET'S BEGIN!";scene.classList.add("scroll-open"); },6200,()=>{
   scene.className="steal-scene";scene.style.cssText="";document.body.classList.remove("santa-animation-active");
-  $("drawStatus").textContent="FIRST RECIPIENT SELECTED";$("recipientName").textContent=giverName(recipientId);$("drawHint").textContent="First recipient selected. Pass the phone to them.";btn.disabled=false;btn.textContent="🎁 TAP YOUR GIFT";renderDraw();
+  $("drawStatus").textContent="FIRST RECIPIENT SELECTED";$("recipientName").textContent=giverName(recipientId);$("resultRecipient").textContent=giverName(recipientId);$("resultGiver").textContent="FIRST PICK";$("resultUnit").textContent="THE CHRISTMAS DRAW BEGINS";$("resultNo").textContent="FIRST RECIPIENT";$("resultPanel").classList.remove("hidden");$("drawHint").textContent="First recipient selected. Pass the phone to them.";btn.disabled=false;btn.textContent="🎁 TAP YOUR GIFT";renderDraw();
  });
 }
 function setScrollResult(receiver,giver,no){$("scrollReceiver").textContent=String(receiver||"").toUpperCase();$("scrollGiver").textContent=String(giver||"").toUpperCase();$("scrollGiftNo").textContent=no?"GIFT NO. "+String(no).padStart(3,"0"):"";}
 function launchCinema(scene,revealFn,duration,onDone){
- document.body.classList.add("santa-animation-active","draw-mode");scene.className="steal-scene";
+ const variation=Math.floor(Math.random()*10);
+ document.body.classList.add("santa-animation-active","draw-mode");scene.className="steal-scene variation-"+variation;
  scene.style.cssText="display:flex!important;position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;min-height:100vh!important;z-index:999999!important;visibility:visible!important;opacity:1!important;border-radius:0!important;overflow:hidden!important;";
  void scene.offsetWidth;scene.classList.add("active");
- const steps=[[300,"sneak"],[1550,"reach"],[3100,"search"],[4300,"steal"],[5200,"run"]];
+ const steps=[[250,"sneak"],[1350,"reach"],[2700,"search"],[3900,"steal"],[5000,"run"]];
  steps.forEach(([t,c])=>setTimeout(()=>scene.classList.add(c),t));
  setTimeout(()=>{revealFn();scene.classList.add("scroll-open");},duration-900);
  setTimeout(()=>{$("cinemaFlash").classList.add("flash-on");},duration-350);
@@ -76,9 +78,9 @@ function runAnimation(anim,draw){
  });
 }
 function showSavedResult(d){
- $("drawStatus").textContent="NEXT RECIPIENT IN CHAIN";$("recipientName").textContent=giverName(state.currentRecipientId);$("paperNumber").textContent="✨";$("drawHint").textContent=`Draw #${d.seq} • ${d.animation||"Santa surprise"}`;
+ $("drawStatus").textContent="GIFT DRAW RESULT";$("recipientName").textContent=giverName(state.currentRecipientId);$("paperNumber").textContent="✨";$("drawHint").textContent=`Draw #${d.seq} • ${d.animation||"Santa surprise"}`;
  $("resultNo").textContent="GIFT NO. "+String(d.giftNo||giftNoFor(d.giverId,d.unitNo)||"???").padStart(3,"0");
- $("resultGiver").textContent=giverName(d.giverId);$("resultUnit").textContent="Gift unit "+d.unitNo+" • Giver No. "+String(state.givers.find(g=>g.id===d.giverId)?.no||"?").padStart(3,"0");$("resultRecipient").textContent="GIFT RECIPIENT: "+giverName(d.recipientId);
+ $("resultGiver").textContent=giverName(d.giverId);$("resultUnit").textContent="GIFT NO. "+String(d.giftNo||giftNoFor(d.giverId,d.unitNo)||"???").padStart(3,"0");$("resultRecipient").textContent=giverName(d.recipientId);
  $("resultPanel").classList.remove("hidden");
  if(remainingUnits()===0){$("drawAction").textContent="🎄 EXCHANGE COMPLETE";$("drawAction").disabled=true;$("drawHint").textContent="All gift units have been drawn. Merry Christmas!"}
  else{$("drawAction").textContent="🎁 NEXT GIFT / CONTINUE";$("drawAction").disabled=false}
