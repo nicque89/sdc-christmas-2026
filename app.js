@@ -28,14 +28,18 @@ function clearAllEventData(){if(!confirm("CLEAR ALL EVENT DATA? This permanently
 $("resetDummyQC").onclick=clearAllEventData;
 function makeDummyState(){const names=["QC ALPHA","QC BRAVO","QC CHARLIE","QC DELTA","QC ECHO","QC FOXTROT","QC GOLF","QC HOTEL","QC INDIA","QC JULIET"];return {...structuredClone(defaultState),givers:names.map((name,i)=>({id:id(),no:i+1,name,qty:2}))};}
 function loadDummyState(){state=makeDummyState();save();syncSetup();renderAll();}
+function makeDummy7x10State(){const names=["QC ALPHA","QC BRAVO","QC CHARLIE","QC DELTA","QC ECHO","QC FOXTROT","QC GOLF"],qty=[2,2,2,1,1,1,1];return {...structuredClone(defaultState),givers:names.map((name,i)=>({id:id(),no:i+1,name,qty:qty[i]}))};}
+function loadDummy7x10State(){state=makeDummy7x10State();save();syncSetup();renderAll();}
 $("loadDummyQC").onclick=()=>{if(!confirm("LOAD DUMMY DATA? This replaces the current event data with 10 test givers and 20 gifts."))return;loadDummyState();page("givers");showToast("Dummy dataset loaded: 10 givers / 20 gifts.")};
 function restartDummyTest(){if(!confirm("RESTART DUMMY TEST? Current event data and draw results will be replaced with 10 dummy givers and 20 gifts."))return;loadDummyState();page("draw");showToast("Dummy test restarted from the beginning: 10 givers / 20 gifts.");}
 $("restartDummyTest").onclick=restartDummyTest;
 $("restartDummyTestHome").onclick=restartDummyTest;
+$("loadDummy7x10").onclick=()=>{if(!confirm("LOAD DUMMY TEST? Current event data will be replaced with 7 participants and 10 gifts."))return;loadDummy7x10State();page("givers");showToast("Dummy dataset loaded: 7 participants / 10 gifts.")};
 $("drawAction").onclick=()=>{if(!state.started){$("nextStart").click();return}if(remainingUnits()<=0)return finishDraw();performDraw()};
 
 $("resetTapTest").onclick=()=>{if(!confirm("RESET TAP TEST? This clears only draw results and returns to first recipient pick. Gift giver names and quantities stay for dummy testing."))return;resetDrawOnly();$("resultPanel").classList.add("hidden");$("santaEmoji").classList.remove("hidden");renderAll();page("draw");showToast("Tap test reset. Dummy giver list retained.");};
 $("skipAnimation").onclick=()=>{if(!state.draws.length)return showToast("No saved result to reveal.");showSavedResult(state.draws[state.draws.length-1])};
+$("resultsFromReveal").onclick=()=>page("results");
 function pick(arr){return arr[Math.floor(Math.random()*arr.length)]}
 function startFirstRecipientDraw(){
  if(state.givers.length<3||totalGifts()<3)return showToast("At least 3 participants and 3 gift units are required for a no-reciprocal closed exchange.");
@@ -177,10 +181,14 @@ function validatePlan(plan){
   usedNos.add(no);usedUnits.add(unitKey);out[d.giverId]=(out[d.giverId]||0)+1;inc[d.recipientId]=(inc[d.recipientId]||0)+1;
  }
  for(let i=0;i<plan.length;i++){
-  const a=plan[i];
+  const a=plan[i],next=plan[(i+1)%plan.length];
+  if(next.giverId!==a.recipientId)return false;
   if(plan.some(x=>x.giverId===a.recipientId&&x.recipientId===a.giverId))return false;
   if(plan.slice(i+1).some(x=>x.giverId===a.giverId&&x.recipientId===a.recipientId))return false;
  }
+ const expectedGiftNos=new Set(Array.from({length:totalGifts()},(_,i)=>i+1));
+ if(usedNos.size!==totalGifts()||[...usedNos].some(n=>!expectedGiftNos.has(n)))return false;
+ for(const g of state.givers){for(let u=1;u<=g.qty;u++)if(!usedUnits.has(g.id+":"+u))return false;}
  return state.givers.every(g=>(out[g.id]||0)===g.qty&&(inc[g.id]||0)===g.qty);
 }
 function reconcileActiveDrawPlan(){
@@ -223,6 +231,8 @@ function performDraw(){
  if(!recipientId)return showToast("Admin must tap to select the first recipient first.");
  const unit=eligibleUnits(recipientId)[0];
  if(!unit){showToast("Draw plan error: next plan entry could not be synchronized. No gift was committed.");console.error("SDC DRAW PLAN DIAGNOSTIC",{drawCount:state.draws.length,recipientId,step:state.activeDrawPlan?.[state.draws.length],currentRecipientId:state.currentRecipientId});return}
+ const previous=state.draws[state.draws.length-1];
+ if(previous&&previous.recipientId!==unit.giverId){showToast("CHAIN VALIDATION FAILED: next giver does not match previous recipient. Draw stopped; no gift was committed.");console.error("SDC CHAIN GUARD",{previous,planned:sync.step});return}
  const draw={id:id(),seq:state.draws.length+1,recipientId,giverId:unit.giverId,unitNo:unit.unitNo,giftNo:unit.giftNo,createdAt:new Date().toISOString(),animation:null};
  state.draws.push(draw);state.currentRecipientId=state.activeDrawPlan[state.draws.length]?.recipientId||null;
  let anim=pickAnim();draw.animation=anim.name;state.lastAnim=anim.index;save();runAnimation(anim,draw);
@@ -259,7 +269,8 @@ function showSavedResult(d){
  else{updateDrawActionLabel("🎁 TAP FOR NEXT GIFT");$("drawAction").disabled=false}
  renderDraw();
 }
-function finishDraw(){showToast("All gift units have been drawn. Merry Christmas!")}
+function drawHistoryChainValid(requireClosed=false){if(!state.draws.length)return false;for(let i=0;i<state.draws.length-1;i++)if(state.draws[i].recipientId!==state.draws[i+1].giverId)return false;return !requireClosed||state.draws[state.draws.length-1].recipientId===state.draws[0].giverId}
+function finishDraw(){if(!drawHistoryChainValid(true)){showToast("FINAL CHAIN VALIDATION FAILED. Results are not marked complete.");console.error("SDC FINAL CHAIN FAILURE",state.draws);return}showToast("All gift units drawn. Closed chain verified. Merry Christmas!")}
 function renderAll(){renderHome();renderGivers();renderDraw();renderResults();syncSetup()}
 function renderHome(){$("homeGivers").textContent=state.givers.length;$("homeTotal").textContent=totalGifts();$("homeDrawn").textContent=drawnCount();$("homeRemaining").textContent=remainingUnits();const resume=$("resumeLiveDraw");resume.classList.toggle("hidden",!state.started);resume.textContent=state.draws.length?"▶ RESUME LIVE DRAW • "+drawnCount()+" DRAWN":"▶ RESUME LIVE DRAW • FIRST RECIPIENT SELECTED"}
 function renderGivers(){$("giverCount").textContent=state.givers.length;$("giftCount").textContent=totalGifts();const el=$("giverList");if(!state.givers.length){el.innerHTML='<p class="muted small">No contributors registered yet.</p>';return}el.innerHTML='<table><thead><tr><th>GIVER NO.</th><th>GIFT GIVER</th><th>GIFT NO.</th><th>QTY</th><th>ACTION</th></tr></thead><tbody>'+state.givers.map(g=>{let start=giftNoFor(g.id,1),end=giftNoFor(g.id,g.qty),range=g.qty===1?String(start).padStart(3,"0"):String(start).padStart(3,"0")+"–"+String(end).padStart(3,"0");return `<tr><td>${String(g.no).padStart(3,"0")}</td><td>${esc(g.name)}</td><td><b>${range}</b></td><td>${g.qty}</td><td><button data-edit="${g.id}">Edit</button> <button data-del="${g.id}">Remove</button></td></tr>`}).join("")+'</tbody></table>';el.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{const g=state.givers.find(x=>x.id===b.dataset.edit);if(!g)return;const n=prompt("Edit giver name:",g.name);if(n===null)return;const q=prompt("Edit gift quantity (current "+g.qty+"):",g.qty);if(q===null)return;const qty=Math.floor(Number(q));if(!n.trim()||!Number.isFinite(qty)||qty<1||qty>30)return showToast("Invalid name or quantity.");const already=state.draws.filter(d=>d.giverId===g.id).length;if(qty<already)return showToast("Quantity cannot be lower than gifts already drawn.");if(state.draws.some(d=>d.giverId===g.id||d.recipientId===g.id)&&n.trim()!==g.name)return showToast("Cannot rename a participant already shown in draw history.");if(state.started&&qty!==g.qty)return showToast("After drawing starts, keep existing gift quantities unchanged. Add a late giver as a new entry instead.");g.name=n.trim();g.qty=qty;save();showToast("Giver updated.")});el.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{const g=state.givers.find(x=>x.id===b.dataset.del);if(!g)return;if(state.draws.some(d=>d.giverId===g.id||d.recipientId===g.id))return showToast("Cannot remove a participant already in draw history.");if(state.started&&state.givers[state.givers.length-1]?.id!==g.id)return showToast("During a live draw, only the last unselected giver can be removed so gift numbers stay fixed.");if(!confirm("Remove this giver and their remaining gift units?"))return;state.givers=state.givers.filter(x=>x.id!==g.id);if(!state.started)state.givers.forEach((x,i)=>x.no=i+1);save()})}
@@ -282,7 +293,7 @@ function renderDraw(){
  }
 }
 
-function renderResults(){$("resultTotal").textContent=totalGifts();$("resultDrawn").textContent=drawnCount();$("resultLeft").textContent=remainingUnits();const el=$("resultsTable");if(!state.draws.length){el.innerHTML='<p class="muted small">No draw results yet.</p>';return}el.innerHTML='<table><thead><tr><th>DRAW</th><th>GIFT NO.</th><th>GIFT GIVER</th><th>RECIPIENT</th></tr></thead><tbody>'+state.draws.map(d=>`<tr><td>${String(d.seq).padStart(2,"0")}</td><td><b>${String(d.giftNo||giftNoFor(d.giverId,d.unitNo)).padStart(3,"0")}</b></td><td>${esc(giverName(d.giverId))}</td><td>${esc(giverName(d.recipientId))}</td></tr>`).join("")+'</tbody></table>'}
+function renderResults(){$("resultTotal").textContent=totalGifts();$("resultDrawn").textContent=drawnCount();$("resultLeft").textContent=remainingUnits();const el=$("resultsTable");if(!state.draws.length){el.innerHTML='<p class="muted small">No draw results yet.</p>';return}const chainOk=drawHistoryChainValid(state.draws.length===totalGifts());el.innerHTML='<p class="small '+(chainOk?'chain-pass':'chain-wait')+'">'+(chainOk?(state.draws.length===totalGifts()?'✓ CLOSED CHAIN VERIFIED':'✓ CHAIN CONTINUITY VERIFIED SO FAR'):'⚠ CHAIN MISMATCH — STOP AND REVIEW')+'</p><table><thead><tr><th>DRAW</th><th>GIFT NO.</th><th>GIFT GIVER</th><th>RECIPIENT</th></tr></thead><tbody>'+state.draws.map(d=>`<tr><td>${String(d.seq).padStart(2,"0")}</td><td><b>${String(d.giftNo||giftNoFor(d.giverId,d.unitNo)).padStart(3,"0")}</b></td><td>${esc(giverName(d.giverId))}</td><td>${esc(giverName(d.recipientId))}</td></tr>`).join("")+'</tbody></table>'}
 function syncSetup(){$("eventName").value=state.eventName;$("eventDate").value=state.eventDate;$("duration").value=String(state.duration);$("sound").value=state.sound;$("noRepeatAnim").checked=state.noRepeatAnim;$("noReciprocal").checked=state.noReciprocal}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 $("exportCsv").onclick=()=>{let rows=[["Draw #","Gift No.","Gift Giver No.","Gift Giver","Recipient","Gift Unit","Animation","Timestamp"],...state.draws.map(d=>[d.seq,d.giftNo||giftNoFor(d.giverId,d.unitNo),state.givers.find(g=>g.id===d.giverId)?.no||"",giverName(d.giverId),giverName(d.recipientId),d.unitNo,d.animation,d.createdAt])];download("sdc-christmas-results.csv",rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n"),"text/csv")};

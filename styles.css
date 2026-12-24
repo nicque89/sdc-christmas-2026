@@ -482,3 +482,7 @@ body.santa-animation-active #cinemaFrame.first-choreo.frame-pop{animation:frameP
 body.santa-animation-active #cinemaFrame.gift-choreo.frame-pop{animation:framePop .42s cubic-bezier(.2,.8,.2,1),giftDrawDrift 1s cubic-bezier(.2,.7,.2,1) both!important}
 @keyframes firstPickerDrift{0%{transform:scale(1.08) translateY(1.2%)}100%{transform:scale(1.015) translateY(0)}}
 @keyframes giftDrawDrift{0%{transform:scale(1.16) translateX(-1.4%)}55%{transform:scale(1.09) translateX(.8%)}100%{transform:scale(1.035) translateX(0)}}
+
+/* V1.8.6: quick access to the complete results from every revealed gift. */
+.reveal-results-button{display:block;width:min(100%,360px);margin:14px auto 4px;font-weight:900;letter-spacing:.04em;}
+.chain-pass{color:#16834a;font-weight:900;margin:8px 0}.chain-wait{color:#a15b00;font-weight:900;margin:8px 0}
