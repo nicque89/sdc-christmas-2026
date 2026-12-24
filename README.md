@@ -52,3 +52,12 @@
 - Keeps the existing localStorage key (`sdc_christmas_v1`) and draw records unchanged.
 - Service worker cache bumped to `sdc-christmas-v1-6a`.
 - This is a CSS/SVG hybrid animation using the bundled Santa artwork; it is not a generated full-motion 3D video.
+
+
+## V1.7A update
+- Redesigned the final result as a decorative vertical parchment scroll with rolled ends.
+- Recipient and Giver names use matching prominent type sizes; Gift Number is enlarged.
+- The next-action prompt names the next participant who must tap.
+- Added the missing cinematic frame overlay required by the animation controller.
+- Service worker cache version bumped to v1-7a; all nine cinema frames are precached. Navigation, JS and CSS use network-first updates with cache fallback.
+- Existing localStorage key `sdc_christmas_v1` is preserved.
