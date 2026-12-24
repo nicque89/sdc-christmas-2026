@@ -110,3 +110,57 @@ body.draw-mode .draw-button{min-height:56px;padding:13px 18px}
 body.draw-mode .stage-foot{font-size:9px;bottom:max(15px,env(safe-area-inset-bottom))}
 @media(max-height:760px){body.draw-mode .draw-stage{gap:1px;padding-top:max(48px,calc(env(safe-area-inset-top) + 32px));padding-bottom:max(48px,calc(env(safe-area-inset-bottom) + 38px))}body.draw-mode .santa-emoji{font-size:42px}body.draw-mode .result-panel{max-height:28svh;padding:9px}body.draw-mode .draw-hint{font-size:11px}}
 @media(prefers-reduced-motion:reduce){#stealScene.first-pick .scene-hand,#stealScene.first-pick .scene-paper,#stealScene.first-pick .scene-santa{animation-duration:1ms!important}}
+
+/* V1.3 CINEMATIC SANTA DRAW — independent body-level overlay for reliable iOS rendering */
+.cinema-lock{overflow:hidden!important;overscroll-behavior:none!important;touch-action:none!important}
+.cinema-root{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;z-index:2147483000!important;display:block!important;overflow:hidden!important;background:#061a17!important;opacity:1!important;isolation:isolate!important;contain:layout paint style!important;color:#fff!important}
+.cinema-sky{position:absolute;inset:0;overflow:hidden;background:radial-gradient(ellipse at 50% 34%,#28664d 0%,#123b30 43%,#061a17 100%)}
+.cinema-sky:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 15% 18%,#fff8 0 1px,transparent 2px),radial-gradient(circle at 80% 28%,#ffe8a5 0 2px,transparent 3px),radial-gradient(circle at 68% 70%,#fff9 0 1px,transparent 2px);background-size:120px 130px,170px 180px,90px 110px;animation:cinemaSnow 5s linear infinite}
+.cinema-stars{position:absolute;top:8%;left:0;right:0;text-align:center;color:#ffe6a1;font-size:clamp(20px,6vw,34px);letter-spacing:9px;text-shadow:0 0 18px #ffe6a1;animation:cinemaTwinkle 1s ease-in-out infinite alternate}
+.cinema-moon{position:absolute;right:12%;top:17%;font-size:60px;color:#ffe6a1;opacity:.6;filter:drop-shadow(0 0 20px #ffe6a1)}
+.cinema-title{position:absolute;top:15%;left:5%;right:5%;text-align:center;font:900 clamp(20px,5vw,30px) system-ui,sans-serif;letter-spacing:2px;color:#ffe7a8;text-shadow:0 3px 12px #000;z-index:2}
+.cinema-subtitle{position:absolute;top:22%;left:5%;right:5%;text-align:center;font:700 10px system-ui;letter-spacing:3px;color:#d7eee0;z-index:2}
+.cinema-ground{position:absolute;left:-10%;right:-10%;bottom:-8%;height:28%;background:radial-gradient(ellipse at 50% 0%,#eaf8f1 0%,#b7d8ca 25%,#315d4d 65%,#17392e 100%);border-radius:50% 50% 0 0;box-shadow:0 -15px 60px #d9f7e855}
+.cinema-sack-wrap{position:absolute;left:50%;top:54%;width:min(62vw,290px);height:min(57vw,270px);transform:translate(-50%,-50%);z-index:3}
+.cinema-sack{position:absolute;inset:12% 5% 0;border:5px solid #f6d68e;border-radius:46% 46% 34% 34% / 27% 27% 48% 48%;background:radial-gradient(ellipse at 35% 20%,#ff8580,#c52b38 45%,#741322 100%);box-shadow:inset 0 15px 25px #fff4,inset 0 -18px 30px #35000a88,0 24px 45px #0009;display:grid;place-items:center;animation:cinemaSackWiggle 1.3s ease-in-out infinite}
+.cinema-sack:before{content:"";position:absolute;top:-10px;left:18%;right:18%;height:34px;border:4px solid #f7d88f;border-radius:50%;background:linear-gradient(#ffe9b5,#9b642b);box-shadow:0 5px 12px #0008}
+.cinema-sack:after{content:"";position:absolute;top:2%;left:23%;right:23%;height:28px;border-radius:50%;background:#5e111c;box-shadow:inset 0 7px 10px #0009}
+.cinema-sack-icon{position:relative;z-index:2;font-size:clamp(64px,17vw,100px);filter:drop-shadow(0 8px 8px #39000b)}
+.cinema-sack-knot{position:absolute;z-index:4;top:-20px;color:#ffe8a6;font-size:42px;text-shadow:0 3px 7px #000}
+.cinema-arm{position:absolute;z-index:5;left:calc(50% - 25px);top:31%;font-size:clamp(76px,19vw,118px);opacity:0;transform-origin:50% 0}
+.cinema-sleeve{display:block;filter:drop-shadow(0 10px 8px #0008)}
+.cinema-paper{position:absolute;z-index:7;left:50%;top:48%;font-size:clamp(65px,17vw,105px);opacity:0;transform:translate(-50%,40px) rotate(-22deg);filter:drop-shadow(0 10px 10px #0009)}
+.cinema-santa{position:absolute;z-index:8;left:-45%;top:43%;font-size:clamp(100px,27vw,165px);filter:drop-shadow(0 14px 14px #000b);opacity:0}
+.cinema-santa-trail{position:absolute;z-index:7;left:-40%;top:45%;font-size:36px;opacity:0;color:#ffe9a4}
+.cinema-flare{position:absolute;z-index:12;inset:0;background:#fff;opacity:0;pointer-events:none}
+.cinema-reveal{position:absolute;z-index:11;left:6%;right:6%;top:66%;min-height:145px;padding:18px 12px;border:3px solid #f5d68b;border-radius:22px;background:linear-gradient(145deg,#fff7df,#f4d89b);color:#183b2e;box-shadow:0 18px 55px #000b;text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:7px;opacity:0;transform:translateY(35px) scale(.75)}
+.cinema-reveal small{font:900 12px system-ui;letter-spacing:3px;color:#9b2834}.cinema-reveal strong{font:1000 clamp(28px,8vw,48px) system-ui;line-height:1.05;color:#153d2e;text-transform:uppercase}.cinema-reveal em{font:800 10px system-ui;letter-spacing:2px;color:#9b2834;font-style:normal}
+.cinema-footer{position:absolute;z-index:2;bottom:max(20px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;font:800 10px system-ui;letter-spacing:3px;color:#e5f5eb}
+.cinema-play .cinema-arm{animation:cinemaHand 3.2s cubic-bezier(.4,0,.2,1) forwards}
+.cinema-play .cinema-paper{animation:cinemaPaper 2.3s ease-out 2.65s forwards}
+.cinema-play .cinema-santa{animation:cinemaSantaRun 3.6s cubic-bezier(.2,.75,.25,1) 3.2s forwards}
+.cinema-play .cinema-santa-trail{animation:cinemaTrail 3.4s ease-in 3.25s forwards}
+.cinema-play .cinema-sack{animation:cinemaSackWiggle .42s ease-in-out infinite}
+.cinema-revealed .cinema-reveal{animation:cinemaReveal .8s cubic-bezier(.2,1.5,.4,1) forwards}
+.cinema-revealed .cinema-flare{animation:cinemaFlash .65s ease-out 1}
+.cinema-exit{animation:cinemaFade .4s ease-in forwards}
+@keyframes cinemaSnow{to{background-position:0 500px,0 620px,0 430px}}
+@keyframes cinemaTwinkle{to{opacity:.45;transform:scale(.94)}}
+@keyframes cinemaSackWiggle{0%,100%{transform:rotate(-2deg) scale(1)}50%{transform:rotate(3deg) scale(1.035)}}
+@keyframes cinemaHand{0%{opacity:0;transform:translateY(-90px) rotate(-25deg)}12%{opacity:1}35%{transform:translateY(90px) rotate(9deg)}58%{transform:translateY(185px) rotate(-8deg)}76%{transform:translateY(55px) rotate(12deg)}100%{opacity:1;transform:translateY(-10px) rotate(0)}}
+@keyframes cinemaPaper{0%{opacity:0;transform:translate(-50%,70px) rotate(-25deg) scale(.5)}30%{opacity:1}65%{transform:translate(-50%,-70px) rotate(12deg) scale(1.2)}100%{opacity:1;transform:translate(-50%,-80px) rotate(0) scale(1.08)}}
+@keyframes cinemaSantaRun{0%{opacity:0;left:-45%;top:43%;transform:rotate(-15deg) scale(.65)}18%{opacity:1}38%{left:28%;top:35%;transform:rotate(8deg) scale(1.05)}52%{left:47%;top:31%;transform:rotate(-8deg) scale(1.12)}68%{left:58%;top:27%;transform:rotate(12deg) scale(1.08)}100%{opacity:1;left:125%;top:12%;transform:rotate(28deg) scale(.78)}}
+@keyframes cinemaTrail{0%{opacity:0;left:-40%}30%{opacity:1}100%{opacity:0;left:115%;transform:scale(1.5)}}
+@keyframes cinemaReveal{0%{opacity:0;transform:translateY(35px) scale(.75)}70%{opacity:1;transform:translateY(-8px) scale(1.04)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes cinemaFlash{0%{opacity:0}22%{opacity:.98}100%{opacity:0}}
+@keyframes cinemaFade{to{opacity:0;visibility:hidden}}
+.cinema-v2.cinema-play .cinema-santa{animation-name:cinemaSantaBounce}.cinema-v3.cinema-play .cinema-santa{animation-name:cinemaSantaSpin}.cinema-v4.cinema-play .cinema-santa{animation-name:cinemaSantaDrop}.cinema-v5.cinema-play .cinema-santa{animation-name:cinemaSantaZig}.cinema-v6.cinema-play .cinema-santa{animation-name:cinemaSantaSlide}.cinema-v7.cinema-play .cinema-santa{animation-name:cinemaSantaArc}.cinema-v8.cinema-play .cinema-santa{animation-name:cinemaSantaBig}.cinema-v9.cinema-play .cinema-santa{animation-name:cinemaSantaSneak}.cinema-v10.cinema-play .cinema-santa{animation-name:cinemaSantaBounce}
+@keyframes cinemaSantaBounce{0%{opacity:0;left:-40%;top:55%;transform:scale(.6)}20%{opacity:1}45%{left:42%;top:25%;transform:scale(1.12)}65%{left:55%;top:38%}100%{left:130%;top:8%;transform:rotate(25deg) scale(.8)}}
+@keyframes cinemaSantaSpin{0%{opacity:0;left:-40%;transform:rotate(-60deg) scale(.6)}20%{opacity:1}55%{left:48%;transform:rotate(360deg) scale(1.15)}100%{left:130%;transform:rotate(760deg) scale(.75)}}
+@keyframes cinemaSantaDrop{0%{opacity:0;left:48%;top:-35%}20%{opacity:1}48%{top:30%;transform:scale(1.12)}100%{left:130%;top:50%;transform:rotate(30deg) scale(.8)}}
+@keyframes cinemaSantaZig{0%{opacity:0;left:-40%;top:25%}20%{opacity:1}38%{left:35%;top:55%;transform:rotate(18deg)}58%{left:58%;top:22%;transform:rotate(-15deg)}100%{left:130%;top:8%;transform:rotate(25deg) scale(.8)}}
+@keyframes cinemaSantaSlide{0%{opacity:0;left:-40%;top:60%}20%{opacity:1}55%{left:52%;top:38%;transform:rotate(0) scale(1.1)}100%{left:130%;top:25%;transform:rotate(20deg) scale(.8)}}
+@keyframes cinemaSantaArc{0%{opacity:0;left:-40%;top:58%;transform:rotate(-30deg)}20%{opacity:1}52%{left:48%;top:15%;transform:rotate(15deg) scale(1.1)}100%{left:130%;top:5%;transform:rotate(35deg) scale(.75)}}
+@keyframes cinemaSantaBig{0%{opacity:0;left:-40%;transform:scale(.35)}20%{opacity:1}50%{left:42%;transform:scale(1.4)}100%{left:130%;transform:scale(.7) rotate(25deg)}}
+@keyframes cinemaSantaSneak{0%{opacity:0;left:-40%;top:48%;transform:scale(.55)}20%{opacity:1}40%{left:30%;top:46%;transform:scale(.8)}65%{left:55%;top:34%;transform:scale(1.08)}100%{left:130%;top:15%;transform:scale(.7) rotate(15deg)}}
+@media(max-height:700px){.cinema-title{top:10%}.cinema-subtitle{top:18%}.cinema-sack-wrap{top:52%;width:min(54vw,235px);height:min(50vw,220px)}.cinema-reveal{top:65%;min-height:120px}.cinema-footer{bottom:12px}}

@@ -25,7 +25,21 @@ $("drawAction").onclick=()=>{if(!state.started){$("nextStart").click();return}if
 $("skipAnimation").onclick=()=>{if(!state.draws.length)return showToast("No saved result to reveal.");showSavedResult(state.draws[state.draws.length-1])};
 function pick(arr){return arr[Math.floor(Math.random()*arr.length)]}
 function startFirstRecipientDraw(){if(state.givers.length<2||totalGifts()<2)return showToast("At least 2 people and 2 gift units are required.");state.started=true;state.firstRecipientId=pick(state.givers.map(g=>g.id));state.currentRecipientId=state.firstRecipientId;save();runFirstRecipientAnimation(state.firstRecipientId)}
-function runFirstRecipientAnimation(recipientId){const scene=$("stealScene"),btn=$("drawAction");btn.disabled=true;btn.textContent="SANTA IS PICKING…";$("resultPanel").classList.add("hidden");$("drawStatus").textContent="FIRST RECIPIENT DRAW";$("recipientName").textContent="WHO WILL START?";$("drawHint").textContent="Santa is reaching into the gift sack…";$("sceneCaption").textContent="FIRST RECIPIENT • THE NAME DRAW";$("sceneHand").textContent="🧤";$("scenePaper").textContent="📜";$("sceneSanta").textContent="🎅";$("sceneReveal").textContent="";document.body.classList.add("santa-animation-active","draw-mode");scene.className="steal-scene first-pick";scene.style.cssText="display:flex!important;position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;min-height:100vh!important;z-index:999999!important;visibility:visible!important;opacity:1!important;border-radius:0!important;overflow:hidden!important;";void scene.offsetWidth;scene.classList.add("active");window.setTimeout(()=>{$("sceneReveal").textContent=giverName(recipientId).toUpperCase();scene.classList.add("name-reveal")},4300);window.setTimeout(()=>{scene.className="steal-scene";scene.style.cssText="";document.body.classList.remove("santa-animation-active");$("drawStatus").textContent="FIRST RECIPIENT SELECTED";$("recipientName").textContent=giverName(recipientId);$("drawHint").textContent="First recipient is selected. Tap to draw their gift.";$("paperNumber").textContent="📜";btn.disabled=false;btn.textContent="🎁 TAP YOUR GIFT";renderDraw()},6200)}
+function cinematicOverlay({kind="gift",name="",giver="",giftNo="",variant=0,onDone=()=>{}}={}){
+ const old=document.getElementById('cinematicDraw');if(old)old.remove();
+ const root=document.createElement('div');root.id='cinematicDraw';root.className=`cinema-root ${kind==='first'?'cinema-first':''} cinema-v${(variant%10)+1}`;
+ root.innerHTML=`<div class="cinema-sky"><div class="cinema-stars">✦　❄　✧　❄　✦</div><div class="cinema-moon">✧</div><div class="cinema-title">${kind==='first'?'WHO WILL START THE EXCHANGE?':'SANTA IS PICKING YOUR GIFT'}</div><div class="cinema-subtitle">SABAH DIECAST CLUB • CHRISTMAS EXCHANGE</div><div class="cinema-ground"></div><div class="cinema-sack-wrap"><div class="cinema-sack"><span class="cinema-sack-knot">✦</span><span class="cinema-sack-icon">🎁</span></div><div class="cinema-sack-shadow"></div></div><div class="cinema-arm"><span class="cinema-sleeve">🧤</span></div><div class="cinema-paper">📜</div><div class="cinema-santa">🎅</div><div class="cinema-santa-trail">✨ ✦ ✨</div><div class="cinema-flare"></div><div class="cinema-reveal"><small>${kind==='first'?'FIRST RECIPIENT':'GIFT NO. '+giftNo}</small><strong>${kind==='first'?name:giver}</strong><em>${kind==='first'?'YOU ARE THE FIRST RECIPIENT':'SELECTED GIFT GIVER'}</em></div><div class="cinema-footer">MERRY CHRISTMAS • SDC 2026</div></div>`;
+ document.body.appendChild(root);document.body.classList.add('cinema-lock');
+ // Force layout before applying the animation class; this reliably restarts on iOS Safari.
+ void root.offsetWidth;requestAnimationFrame(()=>root.classList.add('cinema-play'));
+ const duration=kind==='first'?6200:6900;
+ const revealAt=kind==='first'?4500:5200;
+ const reveal=root.querySelector('.cinema-reveal');
+ const revealTimer=setTimeout(()=>{root.classList.add('cinema-revealed');},revealAt);
+ const finishTimer=setTimeout(()=>{clearTimeout(revealTimer);root.classList.add('cinema-exit');setTimeout(()=>{root.remove();document.body.classList.remove('cinema-lock');onDone();},450)},duration);
+ return ()=>{clearTimeout(revealTimer);clearTimeout(finishTimer);root.remove();document.body.classList.remove('cinema-lock')};
+}
+function runFirstRecipientAnimation(recipientId){const btn=$('drawAction');btn.disabled=true;btn.textContent='SANTA IS PICKING…';$('resultPanel').classList.add('hidden');$('drawStatus').textContent='FIRST RECIPIENT DRAW';$('recipientName').textContent='WHO WILL START?';$('drawHint').textContent='Santa is reaching into the gift sack…';cinematicOverlay({kind:'first',name:giverName(recipientId),variant:Math.floor(Math.random()*10),onDone:()=>{$('drawStatus').textContent='FIRST RECIPIENT SELECTED';$('recipientName').textContent=giverName(recipientId);$('drawHint').textContent='First recipient selected. Tap to pick a gift giver.';$('paperNumber').textContent='🎁';btn.disabled=false;btn.textContent='🎁 TAP YOUR GIFT';renderDraw()}})}
 function giftUnits(){let units=[],giftNo=0;for(const g of state.givers){for(let i=1;i<=g.qty;i++){giftNo++;let used=state.draws.some(d=>d.giverId===g.id&&d.unitNo===i);if(!used)units.push({giverId:g.id,unitNo:i,giftNo})}}return units}
 function giftNoFor(giverId,unitNo){let n=0;for(const g of state.givers){for(let i=1;i<=g.qty;i++){n++;if(g.id===giverId&&i===unitNo)return n}}return 0}
 function pairUsed(giverId,recipientId){return state.draws.some(d=>d.giverId===giverId&&d.recipientId===recipientId)}
@@ -46,41 +60,8 @@ function performDraw(){
 }
 function pickAnim(){let choices=santaTypes.map((x,i)=>({...x,index:i}));if(state.noRepeatAnim&&state.lastAnim>=0&&choices.length>1)choices=choices.filter(x=>x.index!==state.lastAnim);return pick(choices)}
 function runAnimation(anim,draw){
- const btn=$("drawAction"),scene=$("stealScene");
- btn.disabled=true;btn.textContent="SANTA IS STEALING THE PAPER…";
- $("resultPanel").classList.add("hidden");
- $("drawStatus").textContent="PAPER DRAWN!";
- $("paperNumber").textContent="📜";
- $("drawHint").textContent="A hand reaches into the red sack… Santa is coming!";
- $("santaEmoji").classList.add("hidden");
-
- // Force the animation scene above Safari, navigation and the normal draw card.
- document.body.classList.add("santa-animation-active","draw-mode");
- scene.className="steal-scene";
- scene.style.cssText="display:flex!important;position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;min-height:100vh!important;z-index:999999!important;visibility:visible!important;opacity:1!important;border-radius:0!important;overflow:hidden!important;";
- $("sceneCaption").textContent=anim.name.toUpperCase()+" IS STEALING THE PAPER!";
- $("sceneHand").textContent=["🧤","🖐️","🤚","🧤","✋","🖐️","🤚","🧤","✋","🖐️"][anim.index];
- $("sceneSanta").textContent=["🎅","🎅🏻","🎅🏽","🎅","🎅🏻","🎅🏽","🎅","🎅🏻","🎅🏽","🎅"][anim.index];
- $("scenePaper").textContent="📜";
- // Restart all CSS keyframes deterministically on every draw.
- void scene.offsetWidth;
- scene.classList.add("active","steal-v"+(anim.index+1));
- const dur=Math.max(7200,Number(state.duration||8)*1000);
- const flashAt=dur-650;
- window.setTimeout(()=>{
-   const flash=$("drawFlash");
-   flash.style.cssText="display:block!important;position:fixed!important;inset:0!important;z-index:1000001!important;background:#fff!important;pointer-events:none!important;";
-   flash.classList.remove("show");void flash.offsetWidth;flash.classList.add("show");
-   window.setTimeout(()=>{flash.classList.remove("show");flash.style.cssText="";},650);
- },flashAt);
- window.setTimeout(()=>{
-   scene.className="steal-scene";
-   scene.style.cssText="";
-   document.body.classList.remove("santa-animation-active","draw-mode");
-   showSavedResult(draw);
-   btn.disabled=false;
-   btn.textContent="🎁 NEXT GIFT / CONTINUE";
- },dur);
+ const btn=$('drawAction');btn.disabled=true;btn.textContent='SANTA IS STEALING THE PAPER…';$('resultPanel').classList.add('hidden');$('drawStatus').textContent='SANTA IS PICKING YOUR GIFT';$('paperNumber').textContent='📜';$('drawHint').textContent='Watch Santa take your gift slip…';$('santaEmoji').classList.add('hidden');
+ cinematicOverlay({kind:'gift',giver:giverName(draw.giverId),giftNo:String(draw.giftNo).padStart(3,'0'),variant:anim.index,onDone:()=>{showSavedResult(draw);btn.disabled=false;btn.textContent='🎁 NEXT GIFT / CONTINUE'}});
 }
 function showSavedResult(d){
  $("drawStatus").textContent="NEXT RECIPIENT IN CHAIN";$("recipientName").textContent=giverName(state.currentRecipientId);$("paperNumber").textContent="✨";$("drawHint").textContent=`Draw #${d.seq} • ${d.animation||"Santa surprise"}`;
