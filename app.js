@@ -240,7 +240,17 @@ function performDraw(){
  const previous=state.draws[state.draws.length-1];
  if(previous&&recipientId!==previous.giverId){showToast("CHAIN VALIDATION FAILED: previous giver must become the next recipient. Draw stopped; no gift was committed.");console.error("SDC CHAIN GUARD",{previous,planned:sync.step});return}
  const draw={id:id(),seq:state.draws.length+1,recipientId,giverId:unit.giverId,unitNo:unit.unitNo,giftNo:unit.giftNo,createdAt:new Date().toISOString(),animation:null};
- state.draws.push(draw);state.currentRecipientId=state.activeDrawPlan[state.draws.length]?.recipientId||null;
+ state.draws.push(draw);
+ // The next recipient is the giver who just gave this gift (not this gift recipient).
+ // The prevalidated plan must independently agree with this cursor.
+ const plannedNext=state.activeDrawPlan[state.draws.length]?.recipientId||null;
+ state.currentRecipientId=remainingUnits()>0?draw.giverId:null;
+ if(remainingUnits()>0&&plannedNext!==state.currentRecipientId){
+   state.draws.pop();state.currentRecipientId=recipientId;
+   showToast("CHAIN PLAN MISMATCH: next recipient is not the previous giver. Draw was not saved.");
+   console.error("SDC NEXT RECIPIENT MISMATCH",{draw,plannedNext,expectedNext:draw.giverId});
+   return;
+ }
  let anim=pickAnim();draw.animation=anim.name;state.lastAnim=anim.index;save();runAnimation(anim,draw);
 }
 // Animation 01, 02 and 03 are peers: all are randomly shuffled for FIRST and EVERY GIFT draw.
@@ -269,7 +279,7 @@ function runAnimation(anim,draw){
 function showSavedResult(d){
  $("drawStatus").textContent="GIFT DRAW RESULT";$("recipientName").textContent=giverName(state.currentRecipientId);$("paperNumber").textContent="✨";$("drawHint").textContent=`Draw #${d.seq} • ${d.animation||"Santa surprise"}`;
  $("resultNo").textContent="GIFT NO. "+String(d.giftNo||giftNoFor(d.giverId,d.unitNo)||"???").padStart(3,"0");
- $("resultPanel").classList.remove("first-picker-result");$("resultRecipientLabel").textContent="🎁 RECIPIENT";$("resultGiverBlock").classList.remove("hidden");$("resultDivider").classList.remove("hidden");$("resultGiver").textContent=giverName(d.giverId);$("resultUnit").textContent="GIFT NO. "+String(d.giftNo||giftNoFor(d.giverId,d.unitNo)||"???").padStart(3,"0");$("resultRecipient").textContent=giverName(d.recipientId);const nextRecipient=state.currentRecipientId;const nextText=remainingUnits()>0?"NEXT RECIPIENT: "+giverName(nextRecipient).toUpperCase()+" — PLEASE TAP FOR NEXT GIFT":"ALL GIFTS REVEALED — MERRY CHRISTMAS";$("nextGiverPrompt").textContent=nextText;$("nextGiverActionPrompt").textContent=nextText;$("nextGiverActionPrompt").classList.toggle("hidden",remainingUnits()===0);updateDrawActionLabel(remainingUnits()>0?"🎁 TAP FOR NEXT GIFT":"🎄 EXCHANGE COMPLETE");
+ $("resultPanel").classList.remove("first-picker-result");$("resultRecipientLabel").textContent="🎁 RECIPIENT";$("resultGiverBlock").classList.remove("hidden");$("resultDivider").classList.remove("hidden");$("resultGiver").textContent=giverName(d.giverId);$("resultUnit").textContent="GIFT NO. "+String(d.giftNo||giftNoFor(d.giverId,d.unitNo)||"???").padStart(3,"0");$("resultRecipient").textContent=giverName(d.recipientId);const nextRecipient=remainingUnits()>0?d.giverId:null;const nextText=remainingUnits()>0?"NEXT: "+giverName(nextRecipient).toUpperCase()+" — PLEASE TAP FOR NEXT GIFT":"ALL GIFTS REVEALED — MERRY CHRISTMAS";$("nextGiverPrompt").textContent=nextText;$("nextGiverActionPrompt").textContent=nextText;$("nextGiverActionPrompt").classList.toggle("hidden",remainingUnits()===0);updateDrawActionLabel(remainingUnits()>0?"🎁 TAP FOR NEXT GIFT":"🎄 EXCHANGE COMPLETE");
  $("resultPanel").classList.remove("hidden");
  if(remainingUnits()===0){updateDrawActionLabel("🎄 EXCHANGE COMPLETE");$("drawAction").disabled=true;$("drawHint").textContent="All gift units have been drawn. Merry Christmas!"}
  else{updateDrawActionLabel("🎁 TAP FOR NEXT GIFT");$("drawAction").disabled=false}
@@ -324,7 +334,7 @@ $("backupJson").onclick=()=>download("sdc-christmas-backup.json",JSON.stringify(
 $("restoreJson").onclick=()=>$("restoreFile").click();
 $("restoreFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{let obj=JSON.parse(await f.text());if(!Array.isArray(obj.givers)||!Array.isArray(obj.draws))throw Error();if(!confirm("Replace current app data with this backup?"))return;state={...defaultState,...obj};save();showToast("Backup restored.")}catch(err){showToast("Invalid backup file.")}};
 function download(name,content,type){let blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
-$("adminBadge").onclick=()=>showToast("V1.8.8 admin controls are local and not password-protected.");
+$("adminBadge").onclick=()=>showToast("V1.9.0 admin controls are local and not password-protected.");
 $("exitDraw").onclick=()=>page("home");
 $("homePauseDraw").onclick=()=>{page("home");showToast(state.started?"Event paused. Progress saved — tap RESUME LIVE DRAW when ready.":"Returned to homepage.")};
 $("resumeLiveDraw").onclick=()=>page("draw");
