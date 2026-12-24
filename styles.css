@@ -82,3 +82,31 @@ body.draw-mode .stage-foot{position:absolute;bottom:max(22px,env(safe-area-inset
 body.santa-animation-active{overflow:hidden!important;overscroll-behavior:none!important}
 body.santa-animation-active .topbar,
 body.santa-animation-active .bottom-nav{visibility:hidden!important}
+
+/* SDC Christmas V1.2 — visible first-recipient sack draw + iPhone fullscreen fit */
+.scene-reveal{position:absolute;z-index:7;left:7%;right:7%;top:68%;min-height:74px;display:grid;place-items:center;text-align:center;padding:14px 10px;border:2px solid #f3d68e;border-radius:16px;background:linear-gradient(145deg,#fff0c5,#fffaf0);color:#173b2e;font:700 clamp(24px,7vw,42px) Oswald,sans-serif;letter-spacing:1px;box-shadow:0 12px 35px #0008;opacity:0;transform:translateY(20px) scale(.8)}
+#stealScene.first-pick .scene-caption{top:12%;font-size:clamp(17px,4.5vw,27px)}
+#stealScene.first-pick .scene-sack{top:51%;width:clamp(170px,48vw,250px);height:clamp(160px,44vw,230px);font-size:clamp(80px,22vw,125px)}
+#stealScene.first-pick .scene-hand{top:22%;left:calc(50% - 32px);font-size:clamp(85px,22vw,130px);animation:firstHandDip 3.5s cubic-bezier(.4,0,.2,1) forwards!important}
+#stealScene.first-pick .scene-paper{top:42%;font-size:clamp(64px,18vw,100px);animation:firstPaperLift 2.2s ease-out 2.8s forwards!important}
+#stealScene.first-pick .scene-santa{left:auto;right:4%;top:31%;font-size:clamp(65px,17vw,105px);animation:firstSantaPeek 3.2s ease-in-out forwards!important}
+#stealScene.first-pick .scene-sparkle{bottom:9%}
+#stealScene.first-pick.name-reveal .scene-reveal{animation:firstNameReveal .7s cubic-bezier(.2,1.4,.4,1) forwards}
+#stealScene.first-pick.name-reveal .scene-paper{opacity:0!important}
+@keyframes firstHandDip{0%{opacity:0;transform:translateY(-65px) rotate(-18deg)}12%{opacity:1}35%{transform:translateY(75px) rotate(5deg)}58%{transform:translateY(155px) rotate(-4deg)}76%{transform:translateY(35px) rotate(9deg)}100%{opacity:1;transform:translateY(-10px) rotate(0)}}
+@keyframes firstPaperLift{0%{opacity:0;transform:translate(-50%,80px) rotate(-24deg) scale(.5)}35%{opacity:1;transform:translate(-50%,-20px) rotate(10deg) scale(1.15)}65%{transform:translate(-50%,-65px) rotate(-5deg) scale(1.08)}100%{opacity:1;transform:translate(-50%,-75px) rotate(0) scale(1.1)}}
+@keyframes firstSantaPeek{0%{opacity:0;transform:translateX(80px) rotate(15deg)}25%{opacity:1;transform:translateX(0) rotate(-5deg)}70%{opacity:1;transform:translateX(-5px) rotate(5deg)}100%{opacity:1;transform:translateX(0) rotate(0)}}
+@keyframes firstNameReveal{0%{opacity:0;transform:translateY(20px) scale(.8)}70%{opacity:1;transform:translateY(-4px) scale(1.04)}100%{opacity:1;transform:translateY(0) scale(1)}}
+.result-panel #resultRecipient{display:block;margin-top:9px;padding-top:9px;border-top:1px solid #d7c58e;font-weight:800;color:#9b2c35;font-size:11px;letter-spacing:1px}
+body.draw-mode .draw-stage{height:100dvh;height:100svh;min-height:100svh;padding-top:max(58px,calc(env(safe-area-inset-top) + 42px));padding-bottom:max(56px,calc(env(safe-area-inset-bottom) + 48px));gap:clamp(2px,1.1vh,9px)}
+body.draw-mode .santa-emoji{font-size:clamp(42px,10vw,66px);margin:0 auto}
+body.draw-mode .draw-status{margin:5px 0 2px;font-size:clamp(20px,5.5vw,30px)}
+body.draw-mode .recipient-name{font-size:clamp(28px,7.5vw,44px);min-height:0}
+body.draw-mode .paper-number{font-size:clamp(25px,6vw,34px);margin:2px}
+body.draw-mode .draw-hint{margin:3px 0 8px;min-height:0;max-width:330px}
+body.draw-mode .result-panel{margin:7px auto 0;padding:12px 13px;max-height:31svh;overflow:auto}
+body.draw-mode .result-panel strong{font-size:clamp(24px,6vw,34px)}
+body.draw-mode .draw-button{min-height:56px;padding:13px 18px}
+body.draw-mode .stage-foot{font-size:9px;bottom:max(15px,env(safe-area-inset-bottom))}
+@media(max-height:760px){body.draw-mode .draw-stage{gap:1px;padding-top:max(48px,calc(env(safe-area-inset-top) + 32px));padding-bottom:max(48px,calc(env(safe-area-inset-bottom) + 38px))}body.draw-mode .santa-emoji{font-size:42px}body.draw-mode .result-panel{max-height:28svh;padding:9px}body.draw-mode .draw-hint{font-size:11px}}
+@media(prefers-reduced-motion:reduce){#stealScene.first-pick .scene-hand,#stealScene.first-pick .scene-paper,#stealScene.first-pick .scene-santa{animation-duration:1ms!important}}

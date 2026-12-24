@@ -12,7 +12,7 @@
   <link rel="apple-touch-icon" href="assets/sdc-christmas-icon-192.png">
   <link rel="icon" href="assets/sdc-christmas-icon-192.png">
   <link rel="stylesheet" href="styles.css">
-  <title>SDC Christmas 2026 – Gift Exchange V1.1</title>
+  <title>SDC Christmas 2026 – Gift Exchange V1.2</title>
 </head>
 <body>
   <div class="snow-layer" aria-hidden="true"></div>
@@ -42,7 +42,7 @@
         <article class="stat"><span>REMAINING</span><strong id="homeRemaining">0</strong></article>
       </div>
       <div class="panel">
-        <div class="panel-heading"><div><span class="eyebrow">EVENT CONTROL</span><h2>Ready for the exchange?</h2></div><span class="live-dot">● V1.1</span></div>
+        <div class="panel-heading"><div><span class="eyebrow">EVENT CONTROL</span><h2>Ready for the exchange?</h2></div><span class="live-dot">● V1.2</span></div>
         <div class="quick-actions">
           <button class="action-card" data-page="givers"><span>🎁</span><b>Gift Givers</b><small>Register names & quantities</small></button>
           <button class="action-card" data-page="setup"><span>⚙️</span><b>Draw Setup</b><small>Event & draw settings</small></button>
@@ -50,7 +50,7 @@
           <button class="action-card" data-page="results"><span>📋</span><b>Results</b><small>Export final records</small></button>
         </div>
       </div>
-      <p class="note">V1.1 stores data on this device/browser. Use the same device throughout the event. Cloud sync and multi-device live updates are not included yet.</p>
+      <p class="note">V1.2 stores data on this device/browser. Use the same device throughout the event. Cloud sync and multi-device live updates are not included yet.</p>
     </section>
 
     <section id="page-givers" class="page">
@@ -80,11 +80,11 @@
         <button id="saveSetup" class="primary">Save Settings</button>
         <p class="small muted">Settings can be changed before drawing starts. Once the first draw is made, event identity and draw records are locked.</p>
       </div>
-      <div class="panel"><h2>Draw rules – V1.1</h2><ul class="rules"><li>Admin starts by drawing the first recipient from registered contributors.</li><li>The current recipient taps TAP YOUR GIFT to draw one available gift unit.</li><li>The giver cannot be the same person as the current recipient.</li><li>The same giver-recipient pairing cannot repeat.</li><li>The selected giver becomes the next recipient in the chain.</li><li>A giver may be selected multiple times, up to their remaining gift quantity.</li></ul></div>
+      <div class="panel"><h2>Draw rules – V1.2</h2><ul class="rules"><li>Admin starts by drawing the first recipient from registered contributors.</li><li>The current recipient taps TAP YOUR GIFT to draw one available gift unit.</li><li>The giver cannot be the same person as the current recipient.</li><li>The same giver-recipient pairing cannot repeat.</li><li>The selected giver becomes the next recipient in the chain.</li><li>A giver may be selected multiple times, up to their remaining gift quantity.</li></ul></div>
     </section>
 
     <section id="page-draw" class="page draw-page">
-      <div class="page-title draw-title"><span class="eyebrow">LIVE EXPERIENCE • V1.1</span><h1>🎄 Live Gift Draw</h1><p>One tap. One locked result. Let Santa do the rest.</p></div>
+      <div class="page-title draw-title"><span class="eyebrow">LIVE EXPERIENCE • V1.2</span><h1>🎄 Live Gift Draw</h1><p>One tap. One locked result. Let Santa do the rest.</p></div>
       <div class="draw-stage" id="drawStage">
         <button id="exitDraw" class="exit-draw" aria-label="Exit full-screen draw">✕</button>
         <div class="stage-stars">✦　❄　✧　❄　✦</div>
@@ -94,7 +94,7 @@
           <div class="scene-sack">🎁</div>
           <div class="scene-paper" id="scenePaper">📜</div>
           <div class="scene-santa" id="sceneSanta">🎅</div>
-          <div class="scene-sparkle">✦ ✧ ❄ ✦</div>
+          <div class="scene-sparkle">✦ ✧ ❄ ✦</div><div class="scene-reveal" id="sceneReveal"></div>
         </div>
         <div class="santa-emoji" id="santaEmoji">🎅</div>
         <div class="stage-kicker">SDC CHRISTMAS 2026</div>
@@ -103,7 +103,7 @@
         <div id="paperNumber" class="paper-number">🎁</div>
         <p id="drawHint" class="draw-hint">Admin starts the first recipient draw.</p>
         <button id="drawAction" class="draw-button">🎅 START DRAW</button>
-        <div id="resultPanel" class="result-panel hidden"><span>YOUR GIFT GIVER IS</span><strong id="resultNo">GIFT NO. 001</strong><b id="resultGiver">GIVER NAME</b><small id="resultUnit">Gift unit 1</small></div>
+        <div id="resultPanel" class="result-panel hidden"><span>GIFT NO.</span><strong id="resultNo">GIFT NO. 001</strong><b>GIFT GIVER</b><b id="resultGiver">GIVER NAME</b><small id="resultUnit">Gift unit 1</small><small id="resultRecipient">GIFT RECIPIENT: —</small></div>
         <div class="stage-foot">❄ MERRY CHRISTMAS • SABAH DIECAST CLUB ❄</div>
       </div>
       <div class="stats-grid compact">
@@ -112,8 +112,8 @@
         <article class="stat"><span>GIVERS LEFT</span><strong id="drawGiversLeft">0</strong></article>
       </div>
       <div class="panel draw-pool"><div class="panel-heading"><h2>Remaining Gift Pool</h2><span class="small muted">Live on this device</span></div><div id="poolList" class="pool-list"></div></div>
-      <div class="admin-controls draw-admin-controls"><button id="nextStart" class="secondary">Admin: Start / Reset Event</button><button id="skipAnimation" class="secondary">Admin: Reveal saved result</button></div>
-      <p class="note warning">V1.1 demo mode: this is a local single-device app. Admin controls are not password-protected yet. Keep the device with the event host.</p>
+      <div class="admin-controls draw-admin-controls"><button id="nextStart" class="secondary">Admin: Start / Reset Event</button><button id="resetDraw" class="secondary">RESET DRAW (KEEP GIVERS)</button><button id="loadDummyQC" class="secondary">LOAD DUMMY QC DATA</button><button id="resetDummyQC" class="secondary">RESET DUMMY QC / CLEAR ALL</button><button id="skipAnimation" class="secondary">Admin: Reveal saved result</button></div>
+      <p class="note warning">V1.2 demo mode: this is a local single-device app. Admin controls are not password-protected yet. Keep the device with the event host.</p>
     </section>
 
     <section id="page-results" class="page">
@@ -136,7 +136,7 @@
         <p class="note">PWA installation requires HTTPS hosting. GitHub Pages supports HTTPS.</p>
       </div>
       <div class="panel"><h2>Data & backup</h2><p>Use Export CSV on the Results page to keep a backup. V1 uses browser local storage; clearing browser data can erase the event records.</p><button id="backupJson" class="secondary full">Download full JSON backup</button><button id="restoreJson" class="secondary full">Restore JSON backup</button><input id="restoreFile" type="file" accept="application/json" hidden></div>
-      <div class="panel"><h2>About V1.1</h2><p>New standalone SDC Christmas app. Separate from NP Sales Tracker. No shared code, repository or database.</p><p class="small muted">Version 1.1.0 • SDC Christmas Gift Exchange</p></div>
+      <div class="panel"><h2>About V1.2</h2><p>New standalone SDC Christmas app. Separate from NP Sales Tracker. No shared code, repository or database.</p><p class="small muted">Version 1.2.0 • SDC Christmas Gift Exchange</p></div>
     </section>
   </main>
 
