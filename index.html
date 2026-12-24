@@ -12,14 +12,14 @@
   <link rel="apple-touch-icon" href="assets/sdc-christmas-icon-192.png">
   <link rel="icon" href="assets/sdc-christmas-icon-192.png">
   <link rel="stylesheet" href="styles.css">
-  <title>SDC Christmas 2026 – Gift Exchange V1.7C</title>
+  <title>SDC Christmas 2026 – Gift Exchange V1.7D</title>
 </head>
 <body>
   <div class="snow-layer" aria-hidden="true"></div>
   <header class="topbar">
     <button class="brand" data-page="home" aria-label="Go to home">
       <img src="assets/sdc-original-transparent.png" alt="Sabah Diecast Club logo" onerror="this.style.display='none'">
-      <span class="brand-copy"><b>SDC CHRISTMAS</b><small>GIFT EXCHANGE 2026</small><i class="version-tag">V1.7C</i></span>
+      <span class="brand-copy"><b>SDC CHRISTMAS</b><small>GIFT EXCHANGE 2026</small><i class="version-tag">V1.7D</i></span>
     </button>
     <button id="adminBadge" class="admin-badge" title="Admin mode">ADMIN</button>
   </header>
@@ -42,7 +42,7 @@
         <article class="stat"><span>REMAINING</span><strong id="homeRemaining">0</strong></article>
       </div>
       <div class="panel">
-        <div class="panel-heading"><div><span class="eyebrow">EVENT CONTROL</span><h2>Ready for the exchange?</h2></div><span class="live-dot">● V1.7C</span></div>
+        <div class="panel-heading"><div><span class="eyebrow">EVENT CONTROL</span><h2>Ready for the exchange?</h2></div><span class="live-dot">● V1.7D</span></div>
         <div class="quick-actions">
           <button class="action-card" data-page="givers"><span>🎁</span><b>Gift Givers</b><small>Register names & quantities</small></button>
           <button class="action-card" data-page="setup"><span>⚙️</span><b>Draw Setup</b><small>Event & draw settings</small></button>
@@ -54,7 +54,7 @@
           <button id="resetDrawHome" class="secondary">↺ RESET DRAW (KEEP GIVERS)</button><button id="restartDummyTestHome" class="secondary">🧪 RESTART DUMMY TEST (10 / 20)</button>
         </div>
       </div>
-      <p class="note">V1.7C stores data on this device/browser. Use the same device throughout the event. Cloud sync and multi-device live updates are not included yet.</p>
+      <p class="note">V1.7D stores data on this device/browser. Use the same device throughout the event. Cloud sync and multi-device live updates are not included yet.</p>
     </section>
 
     <section id="page-givers" class="page">
@@ -84,13 +84,24 @@
         <button id="saveSetup" class="primary">Save Settings</button>
         <p class="small muted">Settings can be changed before drawing starts. Once the first draw is made, event identity and draw records are locked.</p>
       </div>
-      <div class="panel"><h2>Draw rules – V1.7C</h2><ul class="rules"><li>Admin starts by drawing the first recipient from registered contributors.</li><li>The current recipient taps TAP YOUR GIFT to draw one available gift unit.</li><li>The giver cannot be the same person as the current recipient.</li><li>The same giver-recipient pairing cannot repeat.</li><li>The selected giver becomes the next recipient in the chain.</li><li>A giver may be selected multiple times, up to their remaining gift quantity.</li></ul></div>
+      <div class="panel"><h2>Draw rules – V1.7D</h2><ul class="rules"><li>Admin starts by drawing the first recipient from registered contributors.</li><li>The current recipient taps TAP YOUR GIFT to draw one available gift unit.</li><li>The giver cannot be the same person as the current recipient.</li><li>The same giver-recipient pairing cannot repeat.</li><li>The selected giver becomes the next recipient in the chain.</li><li>A giver may be selected multiple times, up to their remaining gift quantity.</li></ul></div>
     </section>
 
     <section id="page-draw" class="page draw-page">
-      <div class="page-title draw-title"><span class="eyebrow">LIVE EXPERIENCE • V1.7C</span><h1>🎄 Live Gift Draw</h1><p>One tap. One locked result. Let Santa do the rest.</p></div>
+      <div class="page-title draw-title"><span class="eyebrow">LIVE EXPERIENCE • V1.7D</span><h1>🎄 Live Gift Draw</h1><p>One tap. One locked result. Let Santa do the rest.</p></div>
       <div class="draw-stage" id="drawStage">
         <button id="homePauseDraw" class="home-pause-draw" aria-label="Pause and return to homepage">⌂ HOME / PAUSE</button><button id="exitDraw" class="exit-draw" aria-label="Exit full-screen draw">✕</button>
+        <div class="grand-opening" id="grandOpening" aria-hidden="true">
+          <div class="opening-snow opening-snow-a"></div><div class="opening-snow opening-snow-b"></div>
+          <div class="opening-orbit orbit-one">✦　✧　❄　✧　✦</div>
+          <div class="opening-orbit orbit-two">✧　✦　✧　✦　❄</div>
+          <div class="opening-headline"><span>THE MAGIC BEGINS</span><strong>CHRISTMAS<br>GIFT EXCHANGE</strong><small>ONE COMMUNITY · ONE CHRISTMAS</small></div>
+          <div class="opening-tree">🎄</div>
+          <div class="opening-gift gift-left">🎁</div><div class="opening-gift gift-right">🎁</div><div class="opening-gift gift-front">🎁</div>
+          <img class="opening-santa" src="assets/santa-scroll-3d.webp" alt="">
+          <div class="opening-glow"></div>
+          <div class="opening-footer">SANTA IS READY… ARE YOU?</div>
+        </div>
         <div class="stage-stars">✦　❄　✧　❄　✦</div>
         <div class="steal-scene" id="stealScene" aria-hidden="true">
 <div class="cinema-film hidden" id="cinemaFilm" aria-hidden="true">
@@ -136,8 +147,8 @@
         <div id="drawStatus" class="draw-status">READY TO START?</div>
         <div id="recipientName" class="recipient-name">—</div>
         <div id="paperNumber" class="paper-number">🎁</div>
-        <p id="drawHint" class="draw-hint">Admin starts the first recipient draw.</p>
-        <div id="nextGiverActionPrompt" class="next-giver-action-prompt hidden">NEXT: NAME — PLEASE TAP FOR NEXT GIFT</div><button id="drawAction" class="draw-button"><span class="draw-button-main">🎅 START DRAW</span><small id="remainingGiftLabel">REMAINING 20 GIFTS</small></button><button id="resetTapTest" class="reset-tap-test">↺ RESET TAP TEST (DUMMY)</button>
+        <p id="drawHint" class="draw-hint">Admin taps to randomly select the first recipient.</p>
+        <div id="nextGiverActionPrompt" class="next-giver-action-prompt hidden">NEXT: NAME — PLEASE TAP FOR NEXT GIFT</div><button id="drawAction" class="draw-button"><span class="draw-button-main">🎅 ADMIN: TAP FOR FIRST RECIPIENT</span><small id="remainingGiftLabel">REMAINING 20 GIFTS</small></button><button id="resetTapTest" class="reset-tap-test">↺ RESET TAP TEST (DUMMY)</button>
         <div id="resultPanel" class="result-panel hidden">
           <div class="scroll-roll scroll-roll-top"></div>
           <div class="scroll-body">
@@ -160,8 +171,8 @@
         <article class="stat"><span>GIVERS LEFT</span><strong id="drawGiversLeft">0</strong></article>
       </div>
       <div class="panel draw-pool"><div class="panel-heading"><h2>Remaining Gift Pool</h2><span class="small muted">Live on this device</span></div><div id="poolList" class="pool-list"></div></div>
-      <div class="admin-controls draw-admin-controls"><button id="nextStart" class="secondary">Admin: Start / Reset Event</button><button id="resetDraw" class="secondary">RESET DRAW (KEEP GIVERS)</button><button id="loadDummyQC" class="secondary">LOAD DUMMY QC DATA</button><button id="resetDummyQC" class="secondary">CLEAR ALL DATA</button><button id="restartDummyTest" class="secondary">RESTART DUMMY TEST (10 GIVERS / 20 GIFTS)</button><button id="skipAnimation" class="secondary">Admin: Reveal saved result</button></div>
-      <p class="note warning">V1.7C demo mode: this is a local single-device app. Admin controls are not password-protected yet. Keep the device with the event host.</p>
+      <div class="admin-controls draw-admin-controls"><button id="nextStart" class="secondary">ADMIN: START / RESET EVENT</button><button id="resetDraw" class="secondary">RESET DRAW (KEEP GIVERS)</button><button id="loadDummyQC" class="secondary">LOAD DUMMY QC DATA</button><button id="resetDummyQC" class="secondary">CLEAR ALL DATA</button><button id="restartDummyTest" class="secondary">RESTART DUMMY TEST (10 GIVERS / 20 GIFTS)</button><button id="skipAnimation" class="secondary">Admin: Reveal saved result</button></div>
+      <p class="note warning">V1.7D demo mode: this is a local single-device app. Admin controls are not password-protected yet. Keep the device with the event host.</p>
     </section>
 
     <section id="page-results" class="page">

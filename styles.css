@@ -348,3 +348,39 @@ body.draw-mode .result-panel{padding-bottom:20px}
  body.draw-mode #drawAction{bottom:calc(var(--sdc-safe-bottom) + 12px);min-height:60px}
  .next-giver-action-prompt{bottom:calc(var(--sdc-safe-bottom) + 82px)}
 }
+
+
+/* V1.7D — animated Christmas grand opening before the first recipient draw */
+body.first-recipient-ready .grand-opening{display:block}
+.grand-opening{display:none;position:absolute;inset:0;z-index:1;overflow:hidden;border-radius:inherit;pointer-events:none;
+ background:radial-gradient(ellipse at 50% 37%,#23664f 0%,#104533 48%,#06291f 100%)}
+.grand-opening:before{content:"";position:absolute;inset:0;background:
+ radial-gradient(circle at 15% 18%,#f8d77b55 0 1px,transparent 3px),
+ radial-gradient(circle at 78% 23%,#fff4c755 0 2px,transparent 4px),
+ radial-gradient(circle at 25% 75%,#d8f7ff55 0 2px,transparent 4px),
+ radial-gradient(circle at 85% 69%,#f8d77b66 0 2px,transparent 4px);
+ background-size:120px 140px,160px 170px,190px 180px,140px 190px;animation:openingTwinkle 4s ease-in-out infinite alternate}
+.opening-glow{position:absolute;left:50%;top:44%;width:min(80vw,430px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:#d5aa4b22;filter:blur(32px);animation:openingPulse 3s ease-in-out infinite}
+.opening-headline{position:absolute;z-index:3;top:15%;left:8%;right:8%;display:flex;flex-direction:column;align-items:center;text-align:center;gap:9px;color:#f7df9a;text-shadow:0 2px 18px #0008;animation:openingFloat 4s ease-in-out infinite}
+.opening-headline span{font-size:clamp(10px,2.8vw,14px);font-weight:900;letter-spacing:.28em}
+.opening-headline strong{font-family:Georgia,serif;font-size:clamp(25px,7vw,42px);line-height:1.02;letter-spacing:.045em;color:#fff2cf}
+.opening-headline small{font-size:9px;letter-spacing:.2em;color:#e8c879;font-weight:800}
+.opening-tree{position:absolute;z-index:2;top:36%;left:50%;transform:translateX(-50%);font-size:clamp(100px,30vw,165px);filter:drop-shadow(0 0 24px #f3d47777);animation:treeGlow 3s ease-in-out infinite}
+.opening-gift{position:absolute;z-index:3;font-size:clamp(38px,11vw,58px);filter:drop-shadow(0 9px 12px #0007);animation:giftBob 3.5s ease-in-out infinite}
+.gift-left{left:12%;top:57%;transform:rotate(-12deg);animation-delay:-1s}.gift-right{right:12%;top:56%;transform:rotate(12deg);animation-delay:-2s}.gift-front{left:50%;top:66%;font-size:clamp(52px,15vw,76px);transform:translateX(-50%);animation-delay:-.5s}
+.opening-santa{position:absolute;z-index:4;width:min(53vw,245px);height:auto;object-fit:contain;left:50%;bottom:10%;transform:translateX(-50%);filter:drop-shadow(0 15px 18px #0008);animation:santaWelcome 4.8s cubic-bezier(.45,0,.2,1) infinite}
+.opening-footer{position:absolute;z-index:5;left:8%;right:8%;bottom:5%;text-align:center;color:#f6d98e;font-size:10px;font-weight:900;letter-spacing:.23em;text-shadow:0 2px 12px #000}
+.opening-orbit{position:absolute;z-index:3;left:0;right:0;text-align:center;color:#f5d47e;font-size:19px;letter-spacing:.8em;opacity:.85}
+.orbit-one{top:9%;animation:orbitDrift 12s linear infinite}.orbit-two{top:79%;color:#bcecff;animation:orbitDrift 16s linear infinite reverse}
+.opening-snow{position:absolute;inset:-20% 0;z-index:2;opacity:.45;background-image:radial-gradient(2px 2px at 20px 30px,#fff 99%,transparent),radial-gradient(2px 2px at 80px 120px,#fff 99%,transparent),radial-gradient(3px 3px at 150px 70px,#e8f8ff 99%,transparent),radial-gradient(1.5px 1.5px at 210px 180px,#fff 99%,transparent);background-size:240px 220px;animation:snowFall 9s linear infinite}
+.opening-snow-b{opacity:.24;background-size:180px 170px;animation-duration:14s;animation-direction:reverse}
+body.first-recipient-ready .draw-stage>*:not(.grand-opening):not(.home-pause-draw):not(.exit-draw):not(.draw-button):not(.reset-tap-test):not(.stage-stars){position:relative;z-index:6}
+body.first-recipient-ready .stage-stars{z-index:5;position:relative}
+body.first-recipient-ready .draw-stage{background:radial-gradient(ellipse at 50% 45%,#1b5b45,#082d22 78%)!important}
+body.first-recipient-ready .draw-status,body.first-recipient-ready .recipient-name,body.first-recipient-ready .paper-number,body.first-recipient-ready .draw-hint{display:none!important}
+body.first-recipient-ready .draw-button{z-index:10!important;box-shadow:0 0 0 1px #f7d88b,0 0 30px #e9c36c66,0 10px 0 #681b28!important;animation:adminPulse 2.1s ease-in-out infinite}
+@keyframes openingTwinkle{to{opacity:.35;transform:scale(1.05)}}@keyframes openingPulse{50%{opacity:.55;transform:translate(-50%,-50%) scale(1.18)}}
+@keyframes openingFloat{50%{transform:translateY(-8px)}}@keyframes treeGlow{50%{filter:drop-shadow(0 0 38px #f3d477aa);transform:translateX(-50%) scale(1.035)}}
+@keyframes giftBob{50%{translate:0 -13px;rotate:4deg}}@keyframes santaWelcome{0%,100%{translate:-50% 7px;rotate:-2deg}50%{translate:-50% -12px;rotate:2deg}}
+@keyframes orbitDrift{to{letter-spacing:1.3em;opacity:.45}}@keyframes snowFall{to{transform:translateY(28%)}}@keyframes adminPulse{50%{filter:brightness(1.13);box-shadow:0 0 0 2px #f7d88b,0 0 38px #e9c36c99,0 10px 0 #681b28!important}}
+@media(prefers-reduced-motion:reduce){.grand-opening *{animation:none!important}}
