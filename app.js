@@ -129,37 +129,46 @@ function shuffled(a){const x=[...a];for(let i=x.length-1;i>0;i--){const j=Math.f
 function buildValidatedPlan(){
  const people=state.givers.filter(g=>g.qty>0),total=totalGifts();
  if(people.length<3||total<3||people.some(g=>g.qty>people.length-1))return null;
- const counts=Object.fromEntries(people.map(g=>[g.id,g.qty]));
- // First search for a cycle with no reciprocal neighbours. If impossible,
- // retry allowing the minimum practical relaxation while still forbidding self-gifts
- // and duplicate directed pairs.
+ const counts=Object.fromEntries(people.map(g=>[g.id,Number(g.qty)]));
+ // A closed exchange is a circular ordering of the gift-giver multiset.
+ // Each adjacent pair becomes GIVER -> next participant; the last closes to the first.
+ // Search exhaustively within a bounded state space, preferring no reciprocal pairs.
  function search(allowReciprocal){
-  const seq=[],remaining={...counts},edges=new Set();let nodes=0;
-  function dfs(){
-   if(++nodes>1500000)return false;
-   if(seq.length===total){
-    const first=seq[0],last=seq[seq.length-1],penultimate=seq[seq.length-2];
-    if(last===first)return false;
-    if(!allowReciprocal&&penultimate===first)return false;
-    const closing=last+"→"+first;
-    if(edges.has(closing)||(!allowReciprocal&&edges.has(first+"→"+last)))return false;
-    return true;
+  const ids=people.map(g=>g.id),remaining={...counts},seq=[],edges=new Set();
+  let nodes=0;const LIMIT=5000000;
+  // Fix one anchor to remove equivalent rotations; try each anchor if needed.
+  const anchors=[...ids].sort((a,b)=>remaining[b]-remaining[a]);
+  for(const first of anchors){
+   if(++nodes>LIMIT)break;
+   remaining[first]--;seq.push(first);
+   function dfs(){
+    if(++nodes>LIMIT)return false;
+    if(seq.length===total){
+     const last=seq[seq.length-1],closing=last+"→"+first;
+     if(last===first||edges.has(closing))return false;
+     if(!allowReciprocal&&edges.has(first+"→"+last))return false;
+     return true;
+    }
+    const prev=seq[seq.length-1];
+    // Least-remaining-first reduces branching; randomized ties keep the final chain varied.
+    const candidates=ids.filter(x=>remaining[x]>0).map(x=>({id:x,remaining:remaining[x],tie:Math.random()})).sort((a,b)=>a.remaining-b.remaining||a.tie-b.tie);
+    for(const item of candidates){
+     const next=item.id;if(next===prev)continue;
+     const edge=prev+"→"+next;
+     if(edges.has(edge))continue;
+     if(!allowReciprocal&&edges.has(next+"→"+prev))continue;
+     seq.push(next);remaining[next]--;edges.add(edge);
+     if(dfs())return true;
+     edges.delete(edge);remaining[next]++;seq.pop();
+     if(nodes>LIMIT)return false;
+    }
+    return false;
    }
-   const candidates=shuffled(people.filter(g=>remaining[g.id]>0));
-   for(const g of candidates){
-    const id=g.id,prev=seq[seq.length-1],prev2=seq[seq.length-2];
-    if(prev===id)continue;
-    if(!allowReciprocal&&prev2===id)continue;
-    const edge=prev?prev+"→"+id:null;
-    if(edge&&edges.has(edge))continue;
-    if(!allowReciprocal&&edge&&edges.has(id+"→"+prev))continue;
-    seq.push(id);remaining[id]--;if(edge)edges.add(edge);
-    if(dfs())return true;
-    if(edge)edges.delete(edge);remaining[id]++;seq.pop();
-   }
-   return false;
+   if(dfs())return seq.slice();
+   seq.pop();remaining[first]++;
+   if(nodes>LIMIT)break;
   }
-  return dfs()?seq:null;
+  return null;
  }
  let seq=search(false),reciprocalRelaxed=false;
  if(!seq){seq=search(true);reciprocalRelaxed=!!seq}
@@ -170,10 +179,13 @@ function buildValidatedPlan(){
   if(giverId===recipientId||plan.some(d=>d.giverId===giverId&&d.recipientId===recipientId))return null;
   const unitNo=++usedUnit[giverId];plan.push({giverId,recipientId,unitNo,giftNo:giftNoFor(giverId,unitNo)});
  }
+ const reciprocalPairs=new Set();
+ for(const d of plan)if(plan.some(x=>x.giverId===d.recipientId&&x.recipientId===d.giverId))reciprocalPairs.add([d.giverId,d.recipientId].sort().join('|'));
  const out=Object.fromEntries(people.map(g=>[g.id,0])),inc={...out};
  for(const d of plan){out[d.giverId]++;inc[d.recipientId]++}
  if(people.some(g=>out[g.id]!==g.qty||inc[g.id]!==g.qty))return null;
- plan.reciprocalRelaxed=reciprocalRelaxed;
+ plan.reciprocalRelaxed=reciprocalPairs.size>0;
+ plan.reciprocalPairCount=reciprocalPairs.size;
  return plan;
 }
 function validatePlan(plan){
@@ -341,7 +353,7 @@ $("backupJson").onclick=()=>download("sdc-christmas-backup.json",JSON.stringify(
 $("restoreJson").onclick=()=>$("restoreFile").click();
 $("restoreFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{let obj=JSON.parse(await f.text());if(!Array.isArray(obj.givers)||!Array.isArray(obj.draws))throw Error();if(!confirm("Replace current app data with this backup?"))return;state={...defaultState,...obj};save();showToast("Backup restored.")}catch(err){showToast("Invalid backup file.")}};
 function download(name,content,type){let blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
-$("adminBadge").onclick=()=>showToast("V1.9.1 admin controls are local and not password-protected.");
+$("adminBadge").onclick=()=>showToast("V1.9.2 admin controls are local and not password-protected.");
 $("exitDraw").onclick=()=>page("home");
 $("homePauseDraw").onclick=()=>{page("home");showToast(state.started?"Event paused. Progress saved — tap RESUME LIVE DRAW when ready.":"Returned to homepage.")};
 $("resumeLiveDraw").onclick=()=>page("draw");
