@@ -14,7 +14,7 @@ function remainingUnits(){return Math.max(0,totalGifts()-drawnCount())}
 function updateDrawActionLabel(main){const b=$("drawAction");const label=$("remainingGiftLabel");const mainEl=b.querySelector(".draw-button-main");if(mainEl)mainEl.textContent=main||b.dataset.main||"🎁 TAP YOUR GIFT";if(label)label.textContent=(!state.draws.length ? "TOTAL OF "+totalGifts()+" GIFTS" : "REMAINING "+remainingUnits()+" GIFTS");}
 function giverName(gid){return state.givers.find(g=>g.id===gid)?.name||"Unknown"}
 function showToast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2400)}
-function page(name){if(name!=="draw"&&document.body.classList.contains("santa-animation-active"))cancelCinema();document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("selected",b.dataset.page===name));document.body.classList.toggle("draw-mode",name==="draw"&&remainingUnits()>0);window.scrollTo({top:0,behavior:"smooth"});if(name==="draw"){if(state.draws.length)showSavedResult(state.draws[state.draws.length-1]);else renderDraw()}if(name==="results")renderResults();if(name==="home")renderHome()}
+function page(name){if(name!=="draw"&&document.body.classList.contains("santa-animation-active"))cancelCinema();document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("selected",b.dataset.page===name));document.body.classList.toggle("draw-mode",name==="draw"&&remainingUnits()>0&&!(state.started&&remainingUnits()===0&&drawHistoryChainValid(true)));document.body.classList.toggle("main-draw-complete",name==="draw"&&state.started&&remainingUnits()===0&&drawHistoryChainValid(true));window.scrollTo({top:0,behavior:"smooth"});if(name==="draw"){if(state.draws.length)showSavedResult(state.draws[state.draws.length-1]);else renderDraw()}if(name==="results")renderResults();if(name==="home")renderHome()}
 document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>page(b.dataset.page)));
 // Explicit Results navigation: keep every Results entry point wired to the same renderer.
 document.querySelectorAll('[data-page="results"]').forEach(b=>{b.onclick=e=>{e.preventDefault();page("results");renderResults();};});
@@ -314,9 +314,22 @@ $("startAdhocDraw").onclick=()=>{const total=(state.adhocGifts||[]).reduce((n,g)
 function renderAll(){renderHome();renderGivers();renderDraw();renderResults();renderAdhoc();syncSetup()}
 function renderHome(){$("homeGivers").textContent=state.givers.length;$("homeTotal").textContent=totalGifts();$("homeDrawn").textContent=drawnCount();$("homeRemaining").textContent=remainingUnits();const resume=$("resumeLiveDraw");resume.classList.toggle("hidden",!state.started);resume.textContent=state.draws.length?"▶ RESUME LIVE DRAW • "+drawnCount()+" DRAWN":"▶ RESUME LIVE DRAW • FIRST RECIPIENT SELECTED"}
 function renderGivers(){$("giverCount").textContent=state.givers.length;$("giftCount").textContent=totalGifts();const el=$("giverList");if(!state.givers.length){el.innerHTML='<p class="muted small">No contributors registered yet.</p>';return}el.innerHTML='<table><thead><tr><th>GIVER NO.</th><th>GIFT GIVER</th><th>GIFT NO.</th><th>QTY</th><th>ACTION</th></tr></thead><tbody>'+state.givers.map(g=>{let start=giftNoFor(g.id,1),end=giftNoFor(g.id,g.qty),range=g.qty===1?String(start).padStart(3,"0"):String(start).padStart(3,"0")+"–"+String(end).padStart(3,"0");return `<tr><td>${String(g.no).padStart(3,"0")}</td><td>${esc(g.name)}</td><td><b>${range}</b></td><td>${g.qty}</td><td><button data-edit="${g.id}">Edit</button> <button data-del="${g.id}">Remove</button></td></tr>`}).join("")+'</tbody></table>';el.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{const g=state.givers.find(x=>x.id===b.dataset.edit);if(!g)return;const n=prompt("Edit giver name:",g.name);if(n===null)return;const q=prompt("Edit gift quantity (current "+g.qty+"):",g.qty);if(q===null)return;const qty=Math.floor(Number(q));if(!n.trim()||!Number.isFinite(qty)||qty<1||qty>30)return showToast("Invalid name or quantity.");const already=state.draws.filter(d=>d.giverId===g.id).length;if(qty<already)return showToast("Quantity cannot be lower than gifts already drawn.");if(state.draws.some(d=>d.giverId===g.id||d.recipientId===g.id)&&n.trim()!==g.name)return showToast("Cannot rename a participant already shown in draw history.");if(state.started&&qty!==g.qty)return showToast("After drawing starts, keep existing gift quantities unchanged. Add a late giver as a new entry instead.");g.name=n.trim();g.qty=qty;save();showToast("Giver updated.")});el.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{const g=state.givers.find(x=>x.id===b.dataset.del);if(!g)return;if(state.draws.some(d=>d.giverId===g.id||d.recipientId===g.id))return showToast("Cannot remove a participant already in draw history.");if(state.started&&state.givers[state.givers.length-1]?.id!==g.id)return showToast("During a live draw, only the last unselected giver can be removed so gift numbers stay fixed.");if(!confirm("Remove this giver and their remaining gift units?"))return;state.givers=state.givers.filter(x=>x.id!==g.id);if(!state.started)state.givers.forEach((x,i)=>x.no=i+1);save()})}
+function syncDrawPhaseUI(){
+ const onDrawPage=document.getElementById("page-draw")?.classList.contains("active");
+ const complete=!!(state.started&&remainingUnits()===0&&drawHistoryChainValid(true));
+ document.body.classList.toggle("main-draw-complete",!!onDrawPage&&complete);
+ document.body.classList.toggle("draw-mode",!!onDrawPage&&!complete&&remainingUnits()>0);
+ const action=$("drawAction"),nextPrompt=$("nextGiverActionPrompt"),result=$("resultPanel");
+ if(complete){
+  action.classList.add("hidden");action.disabled=true;
+  nextPrompt.classList.add("hidden");
+  if(result)result.classList.remove("hidden");
+  $("drawHint").textContent="All gift units have been drawn. Merry Christmas!";
+ }
+ return complete;
+}
 function renderDraw(){
- const mainComplete=state.started&&remainingUnits()===0&&drawHistoryChainValid(true);
- document.body.classList.toggle("draw-mode",document.getElementById("page-draw")?.classList.contains("active")&&!mainComplete);
+ const mainComplete=syncDrawPhaseUI();
  document.body.classList.toggle("first-recipient-ready",!state.started);
  $("drawAvailable").textContent=remainingUnits();$("drawDone").textContent=drawnCount();$("drawGiversLeft").textContent=new Set(giftUnits().map(u=>u.giverId)).size;
  const pool=$("poolList"),left=state.givers.map(g=>({...g,remaining:giftUnits().filter(u=>u.giverId===g.id).length})).filter(g=>g.remaining>0);
@@ -334,6 +347,9 @@ function renderDraw(){
    $("drawHint").textContent="Current recipient: tap to draw.";updateDrawActionLabel("🎁 TAP YOUR GIFT");$("drawAction").disabled=false;
   }
  }
+ // Final phase sync runs after all legacy branches so no stale branch can re-show the main button.
+ syncDrawPhaseUI();
+ if(typeof renderAdhoc==="function")renderAdhoc();
 }
 
 function renderResults(){
