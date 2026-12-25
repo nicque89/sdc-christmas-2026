@@ -527,3 +527,18 @@ body.main-draw-complete .stage-kicker,body.main-draw-complete .santa-emoji,body.
 .attendance-choice:disabled{opacity:.85;cursor:default}
 #lockAdhocAttendance{margin:10px 0 14px}
 @media(max-width:480px){body.main-draw-complete main{padding:12px 10px 105px!important}.adhoc-attendance-row{align-items:flex-start;flex-direction:column}.adhoc-attendance-actions{width:100%}.attendance-choice{flex:1}.scroll-person strong{font-size:clamp(25px,8vw,42px)!important}.scroll-heading{font-size:clamp(13px,3.8vw,18px)!important}}
+
+/* V1.9.6 — dedicated direct-to-winner Adhoc reveal */
+.adhoc-winner-reveal{position:fixed;inset:0;z-index:250;background:radial-gradient(circle at 50% 35%,#1c684b 0%,#0d2d24 72%);display:flex;align-items:center;justify-content:center;padding:22px;overflow:auto}
+.adhoc-winner-reveal.hidden{display:none!important}
+.adhoc-winner-card{width:min(100%,480px);border:2px solid #d7b96e;border-radius:26px;padding:30px 22px 24px;text-align:center;color:#fff8df;background:linear-gradient(160deg,#174b38,#0d2c23);box-shadow:0 20px 70px #0007, inset 0 0 0 7px #ffffff0b;animation:adhocWinnerPop .55s cubic-bezier(.2,.8,.2,1) both}
+.adhoc-winner-sparkles{font-size:28px;color:#f6d98e;letter-spacing:9px;margin-bottom:12px}
+.adhoc-winner-kicker{font-size:11px;letter-spacing:4px;color:#f1d58b;font-weight:900;margin:0 0 8px}
+.adhoc-winner-card h2{font:700 clamp(26px,7vw,38px)/1.1 Oswald,sans-serif;letter-spacing:1px;color:#f8e6b3;margin:0 0 28px}
+.adhoc-winner-label{font-size:13px;font-weight:900;letter-spacing:2px;color:#f1d58b;margin:0 0 12px}
+.adhoc-winner-name{font:700 clamp(42px,12vw,64px)/1 Oswald,sans-serif;color:#fff;margin:0 auto 18px;overflow-wrap:anywhere;text-shadow:0 4px 18px #0005}
+.adhoc-winner-gift{display:inline-block;border-top:2px solid #c9a85c;border-bottom:2px solid #c9a85c;padding:13px 10px;margin:0 auto 24px;font:700 clamp(20px,6vw,30px) Oswald,sans-serif;color:#f4d58b;letter-spacing:1px}
+.adhoc-winner-footer{font-size:9px;letter-spacing:1.8px;color:#d5e4d8;margin:8px 0 22px}
+@keyframes adhocWinnerPop{from{opacity:0;transform:translateY(18px) scale(.92)}to{opacity:1;transform:translateY(0) scale(1)}}
+body.adhoc-reveal-open{overflow:hidden}
+@media(max-width:420px){.adhoc-winner-reveal{padding:14px}.adhoc-winner-card{padding:26px 17px 20px;border-radius:20px}}

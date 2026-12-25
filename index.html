@@ -12,14 +12,14 @@
   <link rel="apple-touch-icon" href="assets/sdc-christmas-icon-192.png">
   <link rel="icon" href="assets/sdc-christmas-icon-192.png">
   <link rel="stylesheet" href="styles.css">
-  <title>SDC Christmas 2026 – Gift Exchange V1.9.5</title>
+  <title>SDC Christmas 2026 – Gift Exchange V1.9.6</title>
 </head>
 <body>
   <div class="snow-layer" aria-hidden="true"></div>
   <header class="topbar">
     <button class="brand" data-page="home" aria-label="Go to home">
       <img src="assets/sdc-original-transparent.png" alt="Sabah Diecast Club logo" onerror="this.style.display='none'">
-      <span class="brand-copy"><b>SDC CHRISTMAS</b><small>GIFT EXCHANGE 2026</small><i class="version-tag">V1.9.5</i></span>
+      <span class="brand-copy"><b>SDC CHRISTMAS</b><small>GIFT EXCHANGE 2026</small><i class="version-tag">V1.9.6</i></span>
     </button>
     <button id="adminBadge" class="admin-badge" title="Admin mode">ADMIN</button>
   </header>
@@ -42,7 +42,7 @@
         <article class="stat"><span>REMAINING</span><strong id="homeRemaining">0</strong></article>
       </div>
       <div class="panel">
-        <div class="panel-heading"><div><span class="eyebrow">EVENT CONTROL</span><h2>Ready for the exchange?</h2></div><span class="live-dot">● V1.9.5</span></div>
+        <div class="panel-heading"><div><span class="eyebrow">EVENT CONTROL</span><h2>Ready for the exchange?</h2></div><span class="live-dot">● V1.9.6</span></div>
         <div class="quick-actions">
           <button class="action-card" data-page="givers"><span>🎁</span><b>Gift Givers</b><small>Register names & quantities</small></button>
           <button class="action-card" data-page="setup"><span>⚙️</span><b>Draw Setup</b><small>Event & draw settings</small></button>
@@ -54,7 +54,7 @@
           <button id="resetDrawHome" class="secondary">↺ RESET DRAW (KEEP GIVERS)</button><button id="restartDummyTestHome" class="secondary">🧪 RESTART DUMMY TEST (10 / 20)</button>
         </div>
       </div>
-      <p class="note">V1.9.5 stores data on this device/browser. Use the same device throughout the event. Cloud sync and multi-device live updates are not included yet.</p>
+      <p class="note">V1.9.6 stores data on this device/browser. Use the same device throughout the event. Cloud sync and multi-device live updates are not included yet.</p>
     </section>
 
     <section id="page-givers" class="page">
@@ -84,11 +84,11 @@
         <button id="saveSetup" class="primary">Save Settings</button>
         <p class="small muted">Settings can be changed before drawing starts. Once the first draw is made, event identity and draw records are locked.</p>
       </div>
-      <div class="panel"><h2>Draw rules – V1.9.5</h2><ul class="rules"><li>Admin starts by drawing the first recipient from registered contributors.</li><li>The current recipient taps TAP YOUR GIFT to draw one available gift unit.</li><li>The giver cannot be the same person as the current recipient.</li><li>Reciprocal exchanges are avoided where possible; if no valid no-reciprocal chain exists, the system allows the minimum required reciprocal pairs.</li><li>The full gift chain is precomputed and validated before the first recipient is selected.</li><li>Gift quantities follow actual contributions; every participant gives and receives the same number in the closed chain.</li><li>The previous gift GIVER becomes the next gift RECIPIENT. The first recipient becomes the final gift GIVER to close the loop.</li><li>A giver may be selected multiple times, up to their remaining gift quantity.</li><li>Adhoc Surprise Draw unlocks only after the main draw reaches zero remaining. It has separate gifts and results.</li></ul></div>
+      <div class="panel"><h2>Draw rules – V1.9.6</h2><ul class="rules"><li>Admin starts by drawing the first recipient from registered contributors.</li><li>The current recipient taps TAP YOUR GIFT to draw one available gift unit.</li><li>The giver cannot be the same person as the current recipient.</li><li>Reciprocal exchanges are avoided where possible; if no valid no-reciprocal chain exists, the system allows the minimum required reciprocal pairs.</li><li>The full gift chain is precomputed and validated before the first recipient is selected.</li><li>Gift quantities follow actual contributions; every participant gives and receives the same number in the closed chain.</li><li>The previous gift GIVER becomes the next gift RECIPIENT. The first recipient becomes the final gift GIVER to close the loop.</li><li>A giver may be selected multiple times, up to their remaining gift quantity.</li><li>Adhoc Surprise Draw unlocks only after the main draw reaches zero remaining. It has separate gifts and results.</li></ul></div>
     </section>
 
     <section id="page-draw" class="page draw-page">
-      <div class="page-title draw-title"><span class="eyebrow">LIVE EXPERIENCE • V1.9.5</span><h1>🎄 Live Gift Draw</h1><p>One tap. One locked result. Let Santa do the rest.</p></div>
+      <div class="page-title draw-title"><span class="eyebrow">LIVE EXPERIENCE • V1.9.6</span><h1>🎄 Live Gift Draw</h1><p>One tap. One locked result. Let Santa do the rest.</p></div>
       <div class="draw-stage" id="drawStage">
         <button id="homePauseDraw" class="home-pause-draw" aria-label="Pause and return to homepage">⌂ HOME / PAUSE</button><button id="exitDraw" class="exit-draw" aria-label="Exit full-screen draw">✕</button>
         <div class="grand-opening" id="grandOpening" aria-hidden="true">
@@ -172,9 +172,9 @@
         <article class="stat"><span>GIVERS LEFT</span><strong id="drawGiversLeft">0</strong></article>
       </div>
       <div class="panel draw-pool"><div class="panel-heading"><h2>Remaining Gift Pool</h2><span class="small muted">Live on this device</span></div><div id="poolList" class="pool-list"></div></div>
-      <section id="adhocPanel" class="panel hidden" style="margin-top:18px"><div class="panel-heading"><h2>🎁 ADHOC SURPRISE DRAW</h2><span class="small muted">Unlocked after Remaining = 0</span></div><p class="small muted">Separate draw after the main Exchange Gift. Only registered Exchange Gift participants and additional eligible names can receive. Each donor is excluded from their own gift.</p><div class="stats-grid compact"><article class="stat"><span>ADHOC GIFTS</span><strong id="adhocGiftCount">0</strong></article><article class="stat"><span>DRAWN</span><strong id="adhocDrawnCount">0</strong></article><article class="stat"><span>REMAINING</span><strong id="adhocRemaining">0</strong></article></div><h3>Register surprise gifts</h3><div class="form-grid"><label>Donor name<input id="adhocDonor" maxlength="50" placeholder="Donor name"></label><label>Gift quantity<input id="adhocQty" type="number" min="1" max="30" value="1"></label><button id="addAdhocGift" class="primary">＋ Add Adhoc Gift</button></div><div id="adhocGiftList" class="pool-list"></div><h3>Additional eligible names</h3><p class="small muted">Exchange Gift participants are included automatically. Add non-participants here.</p><div class="form-grid"><label>Additional name<input id="adhocEligibleName" maxlength="50" placeholder="Name"></label><button id="addAdhocEligible" class="secondary">＋ Add Eligible Name</button></div><div id="adhocExtraList" class="pool-list"></div><h3>Attendance confirmation</h3><p class="small muted">Mark every eligible name as PRESENT or BOOGIE. Only PRESENT names enter the Adhoc Lucky Draw.</p><div id="adhocAttendanceList" class="adhoc-attendance-list"></div><button id="lockAdhocAttendance" class="secondary full">🔒 LOCK ELIGIBLE LIST</button><button id="startAdhocDraw" class="draw-button full">🎁 DRAW NEXT ADHOC GIFT</button><h3>Adhoc results</h3><div id="adhocResults" class="table-wrap"></div></section>
+      <section id="adhocPanel" class="panel hidden" style="margin-top:18px"><div class="panel-heading"><h2>🎁 ADHOC SURPRISE DRAW</h2><span class="small muted">Unlocked after Remaining = 0</span></div><p class="small muted">Separate draw after the main Exchange Gift. Only registered Exchange Gift participants and additional eligible names can receive. Each donor is excluded from their own gift.</p><div class="stats-grid compact"><article class="stat"><span>ADHOC GIFTS</span><strong id="adhocGiftCount">0</strong></article><article class="stat"><span>DRAWN</span><strong id="adhocDrawnCount">0</strong></article><article class="stat"><span>REMAINING</span><strong id="adhocRemaining">0</strong></article></div><h3>Register surprise gifts</h3><div class="form-grid"><label>Donor name<input id="adhocDonor" maxlength="50" placeholder="Donor name"></label><label>Gift quantity<input id="adhocQty" type="number" min="1" max="30" value="1"></label><button id="addAdhocGift" class="primary">＋ Add Adhoc Gift</button></div><div id="adhocGiftList" class="pool-list"></div><h3>Additional eligible names</h3><p class="small muted">Exchange Gift participants are included automatically. Add non-participants here.</p><div class="form-grid"><label>Additional name<input id="adhocEligibleName" maxlength="50" placeholder="Name"></label><button id="addAdhocEligible" class="secondary">＋ Add Eligible Name</button></div><div id="adhocExtraList" class="pool-list"></div><h3>Attendance confirmation</h3><p class="small muted">Mark every eligible name as PRESENT or BOOGIE. Only PRESENT names enter the Adhoc Lucky Draw.</p><div id="adhocAttendanceList" class="adhoc-attendance-list"></div><button id="lockAdhocAttendance" class="secondary full">🔒 LOCK ELIGIBLE LIST</button><button id="startAdhocDraw" class="draw-button full">🎁 DRAW NEXT ADHOC GIFT</button><h3>Adhoc winners</h3><div id="adhocResults" class="table-wrap"></div></section>
       <div class="admin-controls draw-admin-controls"><button id="nextStart" class="secondary">ADMIN: START / RESET EVENT</button><button id="resetDraw" class="secondary">RESET DRAW (KEEP GIVERS)</button><button id="loadDummyQC" class="secondary">LOAD DUMMY QC DATA</button><button id="loadDummy7x10" class="secondary">🧪 LOAD DUMMY TEST (7 / 10)</button><button id="resetDummyQC" class="secondary">CLEAR ALL DATA</button><button id="restartDummyTest" class="secondary">RESTART DUMMY TEST (10 GIVERS / 20 GIFTS)</button><button id="skipAnimation" class="secondary">Admin: Reveal saved result</button></div>
-      <p class="note warning">V1.9.5: this is a local single-device app. Admin controls are not password-protected yet. Keep the device with the event host.</p>
+      <p class="note warning">V1.9.6: this is a local single-device app. Admin controls are not password-protected yet. Keep the device with the event host.</p>
     </section>
 
     <section id="page-results" class="page">
@@ -197,7 +197,7 @@
         <p class="note">PWA installation requires HTTPS hosting. GitHub Pages supports HTTPS.</p>
       </div>
       <div class="panel"><h2>Data & backup</h2><p>Use Export CSV on the Results page to keep a backup. V1 uses browser local storage; clearing browser data can erase the event records.</p><button id="backupJson" class="secondary full">Download full JSON backup</button><button id="restoreJson" class="secondary full">Restore JSON backup</button><input id="restoreFile" type="file" accept="application/json" hidden></div>
-      <div class="panel"><h2>About V1.9.5</h2><p>New standalone SDC Christmas app. Separate from NP Sales Tracker. No shared code, repository or database.</p><p class="small muted">Version 1.9.5 • SDC Christmas Gift Exchange</p></div>
+      <div class="panel"><h2>About V1.9.6</h2><p>New standalone SDC Christmas app. Separate from NP Sales Tracker. No shared code, repository or database.</p><p class="small muted">Version 1.9.6 • SDC Christmas Gift Exchange</p></div>
     </section>
   </main>
 
@@ -208,6 +208,18 @@
     <button data-page="results">▤<small>Results</small></button>
     <button data-page="settings">⚙<small>More</small></button>
   </nav>
+  <div id="adhocWinnerReveal" class="adhoc-winner-reveal hidden" role="dialog" aria-modal="true" aria-labelledby="adhocWinnerName">
+    <div class="adhoc-winner-card">
+      <div class="adhoc-winner-sparkles">✦ 🎄 ✦</div>
+      <p class="adhoc-winner-kicker">SDC CHRISTMAS 2026</p>
+      <h2>ADHOC LUCKY DRAW</h2>
+      <p class="adhoc-winner-label">🏆 CONGRATULATIONS!</p>
+      <div id="adhocWinnerName" class="adhoc-winner-name">WINNER</div>
+      <div id="adhocWinnerGift" class="adhoc-winner-gift">SURPRISE GIFT 001</div>
+      <p class="adhoc-winner-footer">MERRY CHRISTMAS · SABAH DIECAST CLUB</p>
+      <button id="closeAdhocWinner" class="primary full">NEXT GIFT</button>
+    </div>
+  </div>
   <div id="toast" class="toast" role="status"></div>
   <div id="flash" class="flash hidden"></div>
   <div id="drawFlash" class="draw-flash" aria-hidden="true"></div>
