@@ -693,3 +693,22 @@ body.main-draw-complete #resultPanel #resultsFromReveal {
  white-space:nowrap!important; font-size:12px!important; line-height:1.15!important;
  box-sizing:border-box!important;
 }
+
+
+/* V2.1.1 — make gift record management visible and tappable on iPhone */
+#adhocGiftList .adhoc-gift-record {
+ display:flex!important; flex-direction:row!important; align-items:center!important;
+ justify-content:space-between!important; gap:10px!important; flex-wrap:wrap!important;
+ padding:12px 14px!important;
+}
+#adhocGiftList .adhoc-gift-actions { display:flex!important; flex-direction:row!important; gap:8px!important; }
+#adhocGiftList .adhoc-gift-actions button {
+ display:inline-flex!important; visibility:visible!important; opacity:1!important;
+ pointer-events:auto!important; min-width:76px!important; min-height:40px!important;
+ width:auto!important; padding:8px 12px!important; font-size:12px!important;
+}
+#clearAdhocGifts {
+ display:flex!important; visibility:visible!important; opacity:1!important;
+ pointer-events:auto!important; width:100%!important; min-height:48px!important;
+ margin:10px 0 18px!important;
+}
