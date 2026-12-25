@@ -528,7 +528,7 @@ body.main-draw-complete .stage-kicker,body.main-draw-complete .santa-emoji,body.
 #lockAdhocAttendance{margin:10px 0 14px}
 @media(max-width:480px){body.main-draw-complete main{padding:12px 10px 105px!important}.adhoc-attendance-row{align-items:flex-start;flex-direction:column}.adhoc-attendance-actions{width:100%}.attendance-choice{flex:1}.scroll-person strong{font-size:clamp(25px,8vw,42px)!important}.scroll-heading{font-size:clamp(13px,3.8vw,18px)!important}}
 
-/* V1.9.6 — dedicated direct-to-winner Adhoc reveal */
+/* V1.9.7 — dedicated direct-to-winner Adhoc reveal */
 .adhoc-winner-reveal{position:fixed;inset:0;z-index:250;background:radial-gradient(circle at 50% 35%,#1c684b 0%,#0d2d24 72%);display:flex;align-items:center;justify-content:center;padding:22px;overflow:auto}
 .adhoc-winner-reveal.hidden{display:none!important}
 .adhoc-winner-card{width:min(100%,480px);border:2px solid #d7b96e;border-radius:26px;padding:30px 22px 24px;text-align:center;color:#fff8df;background:linear-gradient(160deg,#174b38,#0d2c23);box-shadow:0 20px 70px #0007, inset 0 0 0 7px #ffffff0b;animation:adhocWinnerPop .55s cubic-bezier(.2,.8,.2,1) both}
@@ -542,3 +542,11 @@ body.main-draw-complete .stage-kicker,body.main-draw-complete .santa-emoji,body.
 @keyframes adhocWinnerPop{from{opacity:0;transform:translateY(18px) scale(.92)}to{opacity:1;transform:translateY(0) scale(1)}}
 body.adhoc-reveal-open{overflow:hidden}
 @media(max-width:420px){.adhoc-winner-reveal{padding:14px}.adhoc-winner-card{padding:26px 17px 20px;border-radius:20px}}
+
+/* V1.9.7 — dedicated Adhoc Wheel of Fortune */
+.adhoc-wheel-stage{position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;padding:22px 8px 12px;margin:14px 0;background:linear-gradient(145deg,#fffaf0,#f1f6ef);border:1px solid #e3d6ad;border-radius:18px;overflow:hidden}
+.adhoc-wheel{position:relative;width:min(76vw,320px);height:min(76vw,320px);border:8px solid #d6b65f;border-radius:50%;box-shadow:0 8px 22px #152e2433,inset 0 0 0 3px #fff8df;overflow:hidden;transform:rotate(0deg);will-change:transform}
+.wheel-pointer{position:relative;z-index:2;margin-bottom:-34px;color:#a62d38;font-size:34px;line-height:1;text-shadow:0 2px 3px #0003}
+.wheel-name{position:absolute;left:50%;top:50%;width:44%;height:28px;display:flex;align-items:center;justify-content:center;transform:translate(-50%,-50%);transform-origin:center;font-size:clamp(9px,2.6vw,12px);font-weight:900;color:#fff;text-shadow:0 1px 3px #000;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:0 3px;pointer-events:none}
+.wheel-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:66px;height:66px;border-radius:50%;background:#fff8df;border:4px solid #d6b65f;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:24px;box-shadow:0 2px 8px #0003;color:#173b2e;z-index:1}
+.wheel-center small{font-size:8px;font-weight:900;letter-spacing:1px}
