@@ -502,3 +502,28 @@ body.main-draw-complete .stage-foot{position:static!important;margin-top:12px!im
 body.main-draw-complete #adhocPanel{position:relative!important;display:block!important;visibility:visible!important;z-index:1!important;width:100%!important;margin:16px 0 24px!important;clear:both!important}
 body.main-draw-complete #adhocPanel.hidden{display:none!important}
 body.main-draw-complete #adhocPanel .draw-button,body.main-draw-complete #adhocPanel #startAdhocDraw{position:static!important;inset:auto!important;transform:none!important;width:100%!important;min-height:54px!important;z-index:auto!important;border-radius:12px!important}
+
+
+/* V1.9.5 responsive completion, header positioning and attendance controls */
+body:not(.draw-mode) .draw-stage .home-pause-draw,
+body:not(.draw-mode) .draw-stage .exit-draw{position:absolute!important;top:12px!important;z-index:8!important}
+body.main-draw-complete .draw-stage .home-pause-draw,
+body.main-draw-complete .draw-stage .exit-draw{display:none!important}
+body.main-draw-complete .draw-stage{width:100%!important;max-width:100%!important;box-sizing:border-box!important;overflow:visible!important}
+body.main-draw-complete .scroll-body{width:100%!important;min-height:0!important;height:auto!important;max-height:none!important;box-sizing:border-box!important;padding:clamp(20px,4vw,34px) clamp(14px,4vw,28px)!important;gap:clamp(12px,2.2vh,20px)!important}
+body.main-draw-complete .scroll-roll{width:100%!important;max-width:100%!important}
+body.main-draw-complete #resultPanel{width:100%!important;max-width:100%!important;box-sizing:border-box!important;overflow:visible!important}
+body.main-draw-complete .draw-stage>*{max-width:100%;box-sizing:border-box}
+body.main-draw-complete .stage-kicker,body.main-draw-complete .santa-emoji,body.main-draw-complete #paperNumber{display:none!important}
+#adhocPanel{box-sizing:border-box;max-width:100%;overflow:hidden}
+#adhocPanel .form-grid{grid-template-columns:minmax(0,1fr)!important}
+.adhoc-attendance-list{display:grid;gap:9px;margin:12px 0 16px}
+.adhoc-attendance-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;border:1px solid #dfe7df;border-radius:12px;background:#fff;min-width:0}
+.adhoc-attendance-row>strong{min-width:0;overflow-wrap:anywhere;font-size:14px}
+.adhoc-attendance-actions{display:flex;gap:6px;flex-shrink:0}
+.attendance-choice{border:1px solid #d6dfd6;border-radius:999px;padding:8px 11px;background:#f3f6f2;color:#58665e;font-size:11px;font-weight:900;letter-spacing:.03em}
+.attendance-choice.is-present{background:#e1f2e7;border-color:#3b9a62;color:#17643a}
+.attendance-choice.is-boogie{background:#fae7e7;border-color:#cf6a6a;color:#a12d36}
+.attendance-choice:disabled{opacity:.85;cursor:default}
+#lockAdhocAttendance{margin:10px 0 14px}
+@media(max-width:480px){body.main-draw-complete main{padding:12px 10px 105px!important}.adhoc-attendance-row{align-items:flex-start;flex-direction:column}.adhoc-attendance-actions{width:100%}.attendance-choice{flex:1}.scroll-person strong{font-size:clamp(25px,8vw,42px)!important}.scroll-heading{font-size:clamp(13px,3.8vw,18px)!important}}
