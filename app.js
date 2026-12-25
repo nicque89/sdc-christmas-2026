@@ -1,6 +1,6 @@
 const KEY="sdc_christmas_v1";
 const $=id=>document.getElementById(id);
-const defaultState={eventName:"SDC CHRISTMAS 2026",eventDate:"",duration:8,sound:"on",noRepeatAnim:true,noReciprocal:true,givers:[],draws:[],started:false,currentRecipientId:null,lastAnim:-1,firstRecipientId:null,drawPlan:[],activeDrawPlan:[],planStartIndex:0,planValidated:false,adhocGifts:[],adhocExtraEligible:[],adhocAttendance:{},adhocAttendanceLocked:false,adhocDraws:[],adhocStarted:false};
+const defaultState={eventName:"SDC CHRISTMAS 2026",eventDate:"",duration:8,sound:"on",noRepeatAnim:true,noReciprocal:true,givers:[],draws:[],started:false,currentRecipientId:null,lastAnim:-1,firstRecipientId:null,drawPlan:[],activeDrawPlan:[],planStartIndex:0,planValidated:false,adhocGifts:[],adhocExtraEligible:[],adhocAttendance:{},adhocAttendanceLocked:false,adhocDraws:[],adhocStarted:false,adhocSpinSeconds:20,adhocMystery:false,adhocWheelOrder:[]};
 let state=load();
 let cinemaTimers=[];let cinemaRunToken=0;
 const santaTypes=[{name:"Sneaky Santa",emoji:"🤫🎅",cls:"anim-sneaky"},{name:"Speedy Santa",emoji:"💨🎅",cls:"anim-speedy"},{name:"Snow Slider",emoji:"⛷️🎅",cls:"anim-slide"},{name:"Surprise Santa",emoji:"🎁🎅",cls:"anim-surprise"},{name:"Cheeky Santa",emoji:"😜🎅",cls:"anim-cheeky"},{name:"Santa Spin",emoji:"🌀🎅",cls:"anim-spin"},{name:"Chimney Santa",emoji:"🎅🏠",cls:"anim-chimney"},{name:"Flying Santa",emoji:"🛷🎅",cls:"anim-flying"},{name:"Innocent Santa",emoji:"😇🎅",cls:"anim-innocent"},{name:"Bye Bye Santa",emoji:"👋🎅",cls:"anim-bye"}];
@@ -325,7 +325,10 @@ function renderAdhoc(){
  attendance.querySelectorAll('[data-attendance]').forEach(b=>b.onclick=()=>{if(state.adhocAttendanceLocked)return;state.adhocAttendance[b.dataset.attendance]=b.dataset.status;save()});}
  const lock=$("lockAdhocAttendance");if(lock){lock.textContent=state.adhocAttendanceLocked?"✓ ELIGIBLE LIST LOCKED":"🔒 LOCK ELIGIBLE LIST";lock.disabled=state.adhocAttendanceLocked||!names.length;}
  const previousWinners=draws.map(d=>(d.recipient||"").toLowerCase());
- const wheelNames=state.adhocAttendanceLocked?adhocPresentNames().filter(n=>!previousWinners.includes(n.toLowerCase())):adhocPresentNames();
+ const uniqueWheelNames=state.adhocAttendanceLocked?adhocPresentNames().filter(n=>!previousWinners.includes(n.toLowerCase())):adhocPresentNames();
+ const weightedNames=uniqueWheelNames.flatMap(n=>{const g=state.givers.find(x=>x.name.toLowerCase()===n.toLowerCase());const qty=g?Math.max(1,Math.min(30,Number(g.qty)||1)):1;return Array.from({length:qty},()=>n)});
+ const savedOrder=Array.isArray(state.adhocWheelOrder)?state.adhocWheelOrder:[];
+ const wheelNames=savedOrder.length===weightedNames.length&&savedOrder.slice().sort().join("|")===weightedNames.slice().sort().join("|")?savedOrder:weightedNames;
  renderAdhocWheel(wheelNames);
 
  $("adhocResults").innerHTML=draws.length?'<table><thead><tr><th>DRAW</th><th>WINNER</th><th>GIFT</th></tr></thead><tbody>'+draws.map((d,i)=>`<tr><td>${String(i+1).padStart(2,"0")}</td><td><b>${esc(d.recipient)}</b></td><td>Surprise Gift ${String(i+1).padStart(3,"0")}</td></tr>`).join("")+'</tbody></table>':'<p class="muted small">Adhoc draw has not started.</p>';
@@ -342,25 +345,30 @@ function renderAdhoc(){
 $("addAdhocGift").onclick=()=>{if(!state.started||remainingUnits()!==0||!drawHistoryChainValid(true))return showToast("Complete Exchange Gift first.");const qty=Math.floor(Number($("adhocQty").value));if(!Number.isFinite(qty)||qty<1||qty>30)return showToast("Enter a quantity from 1 to 30.");if(state.adhocStarted)return showToast("Adhoc gifts are locked after the first spin.");state.adhocGifts.push({id:id(),qty});$("adhocQty").value="1";save();showToast(`${qty} surprise gift${qty===1?"":"s"} registered.`)};
 $("addAdhocEligible").onclick=()=>{const name=$("adhocEligibleName").value.trim();if(!name)return showToast("Enter an additional eligible name.");if(adhocEligibleNames().some(n=>n.toLowerCase()===name.toLowerCase()))return showToast("Name is already eligible.");if(state.adhocAttendanceLocked||state.adhocStarted)return showToast("Eligible list is locked.");state.adhocExtraEligible.push(name);state.adhocAttendance[name]="PRESENT";$("adhocEligibleName").value="";save()};
 $("lockAdhocAttendance").onclick=()=>{if(state.adhocAttendanceLocked)return showToast("Eligible list is already locked.");const names=adhocEligibleNames();if(!names.length)return showToast("No eligible names to confirm.");names.forEach(n=>{if(!state.adhocAttendance[n])state.adhocAttendance[n]="PRESENT"});state.adhocAttendanceLocked=true;save();showToast("Eligible list locked. You can now spin the wheel when gifts are registered.")};
-$("startAdhocDraw").onclick=()=>{const total=(state.adhocGifts||[]).reduce((n,g)=>n+g.qty,0);if(!state.started||remainingUnits()!==0||!drawHistoryChainValid(true))return showToast("Finish the main Exchange Gift first.");if(!state.adhocAttendanceLocked)return showToast("Lock PRESENT / BOOGIE attendance first.");if(state.adhocDraws.length>=total)return showToast("All adhoc gifts have been drawn.");const previousWinners=(state.adhocDraws||[]).map(d=>(d.recipient||"").toLowerCase());const eligible=adhocPresentNames().filter(n=>!previousWinners.includes(n.toLowerCase()));if(!eligible.length)return showToast("No eligible PRESENT names remain.");const recipient=pick(eligible),giftNo=state.adhocDraws.length+1;const result={id:id(),recipient,giftNo,createdAt:new Date().toISOString()};state.adhocDraws.push(result);state.adhocStarted=true;save();spinAdhocWheel(eligible,recipient,result)};
+function shuffleList(list){const out=list.slice();for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]];}return out;}
+const durationSelect=$("adhocSpinDuration");if(durationSelect){durationSelect.value=String(state.adhocSpinSeconds||20);durationSelect.onchange=()=>{state.adhocSpinSeconds=Math.max(10,Math.min(60,Math.round(Number(durationSelect.value)/10)*10));save();};}
+$("shuffleAdhocWheel").onclick=()=>{const names=adhocPresentNames().filter(n=>!(state.adhocDraws||[]).some(d=>(d.recipient||"").toLowerCase()===n.toLowerCase()));const weighted=names.flatMap(n=>{const g=state.givers.find(x=>x.name.toLowerCase()===n.toLowerCase());return Array.from({length:g?Math.max(1,Math.min(30,Number(g.qty)||1)):1},()=>n)});state.adhocWheelOrder=shuffleList(weighted);save();showToast("Wheel entries shuffled.");};
+$("toggleAdhocMystery").onclick=()=>{state.adhocMystery=!state.adhocMystery;save();showToast(state.adhocMystery?"Mystery mode ON.":"Mystery mode OFF.");};
+$("startAdhocDraw").onclick=()=>{const total=(state.adhocGifts||[]).reduce((n,g)=>n+g.qty,0);if(!state.started||remainingUnits()!==0||!drawHistoryChainValid(true))return showToast("Finish the main Exchange Gift first.");if(!state.adhocAttendanceLocked)return showToast("Lock PRESENT / BOOGIE attendance first.");if(state.adhocDraws.length>=total)return showToast("All adhoc gifts have been drawn.");const previousWinners=(state.adhocDraws||[]).map(d=>(d.recipient||"").toLowerCase());const eligible=adhocPresentNames().filter(n=>!previousWinners.includes(n.toLowerCase()));if(!eligible.length)return showToast("No eligible PRESENT names remain.");const weighted=eligible.flatMap(n=>{const g=state.givers.find(x=>x.name.toLowerCase()===n.toLowerCase());return Array.from({length:g?Math.max(1,Math.min(30,Number(g.qty)||1)):1},()=>n)});const recipient=pick(weighted),giftNo=state.adhocDraws.length+1;const result={id:id(),recipient,giftNo,createdAt:new Date().toISOString()};state.adhocDraws.push(result);state.adhocStarted=true;save();spinAdhocWheel(state.adhocWheelOrder.length===weighted.length?state.adhocWheelOrder:weighted,recipient,result)};
 function renderAdhocWheel(names){
  const wheel=$("adhocWheel");if(!wheel)return;
  const list=Array.isArray(names)?names:[];const colors=["#b52f3b","#1d6848","#d6ad4e","#315f86","#8c3c68"];
  if(!list.length){wheel.style.background="conic-gradient(#dfe7df 0deg 360deg)";wheel.innerHTML='<div class="wheel-center">🎄<small>SDC</small></div>';return;}
  const step=360/list.length;
  wheel.style.background=`conic-gradient(${list.map((n,i)=>`${colors[i%colors.length]} ${i*step}deg ${(i+1)*step}deg`).join(",")})`;
- wheel.innerHTML=list.map((n,i)=>{const angle=i*step+step/2;return `<span class="wheel-name" style="transform:translate(-50%,-50%) rotate(${angle}deg) translateY(-${Math.min(118,(wheel.clientWidth||300)*.34)}px) rotate(${-angle}deg)">${esc(n)}</span>`}).join("")+`<div class="wheel-center">🎄<small>SDC</small></div>`;
+ wheel.innerHTML=list.map((n,i)=>{const angle=i*step+step/2;return `<span class="wheel-name" style="transform:translate(-50%,-50%) rotate(${angle}deg) translateY(-${Math.min(118,(wheel.clientWidth||300)*.34)}px) rotate(${-angle}deg)">${state.adhocMystery?"???":esc(n)}</span>`}).join("")+`<div class="wheel-center">🎄<small>SDC</small></div>`;
 }
 function spinAdhocWheel(names,winner,result){
  const wheel=$("adhocWheel"),btn=$("startAdhocDraw");if(!wheel){showAdhocWinner(result);return;}
- renderAdhocWheel(names);const step=360/names.length,index=names.findIndex(n=>n===winner);
- if(index<0){showToast("Winner could not be located on the wheel. Draw was not animated.");return;}
- // Pointer is at 12 o'clock. Rotate the chosen segment centre to the pointer.
- const target=360*6+(360-(index+.5)*step);
+ renderAdhocWheel(names);const step=360/names.length,winnerIndexes=names.map((n,i)=>n===winner?i:-1).filter(i=>i>=0);
+ if(!winnerIndexes.length){showToast("Winner could not be located on the wheel.");return;}
+ const index=winnerIndexes[Math.floor(Math.random()*winnerIndexes.length)];
+ const target=360*8+(360-(index+.5)*step);
  wheel.style.transition="none";wheel.style.transform="rotate(0deg)";void wheel.offsetWidth;
- wheel.style.transition="transform 8s cubic-bezier(.12,.72,.12,1)";wheel.style.transform=`rotate(${target}deg)`;
+ const seconds=Math.max(10,Math.min(60,Number(state.adhocSpinSeconds)||20));
+ wheel.style.transition=`transform ${seconds}s cubic-bezier(.12,.72,.12,1)`;wheel.style.transform=`rotate(${target}deg)`;
  btn.disabled=true;btn.textContent="🎡 WHEEL SPINNING…";
- window.setTimeout(()=>{showAdhocWinner(result);btn.textContent="🎡 SPIN THE WHEEL";renderAdhoc()},8300);
+ window.setTimeout(()=>{showAdhocWinner(result);btn.textContent="🎡 SPIN THE WHEEL";renderAdhoc()},seconds*1000+350);
 }
 function showAdhocWinner(result){const modal=$("adhocWinnerReveal");if(!modal)return;$("adhocWinnerName").textContent=result.recipient;$("adhocWinnerGift").textContent="SURPRISE GIFT "+String(result.giftNo||state.adhocDraws.length).padStart(3,"0");modal.classList.remove("hidden");document.body.classList.add("adhoc-reveal-open");}
 function closeAdhocWinner(){const modal=$("adhocWinnerReveal");if(modal)modal.classList.add("hidden");document.body.classList.remove("adhoc-reveal-open");renderAdhoc();}
