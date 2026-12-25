@@ -349,7 +349,7 @@ function renderAdhocWheel(names){
  if(!list.length){wheel.style.background="conic-gradient(#dfe7df 0deg 360deg)";wheel.innerHTML='<div class="wheel-center">🎄<small>SDC</small></div>';return;}
  const step=360/list.length;
  wheel.style.background=`conic-gradient(${list.map((n,i)=>`${colors[i%colors.length]} ${i*step}deg ${(i+1)*step}deg`).join(",")})`;
- wheel.innerHTML=list.map((n,i)=>{const angle=i*step+step/2;return `<span class="wheel-name" style="transform:translate(-50%,-50%) rotate(${angle}deg) translateY(-${Math.min(152,window.innerWidth*.38)*.67}px) rotate(${-angle}deg)">${esc(n)}</span>`}).join("")+`<div class="wheel-center">🎄<small>SDC</small></div>`;
+ wheel.innerHTML=list.map((n,i)=>{const angle=i*step+step/2;return `<span class="wheel-name" style="transform:translate(-50%,-50%) rotate(${angle}deg) translateY(-${Math.min(118,(wheel.clientWidth||300)*.34)}px) rotate(${-angle}deg)">${esc(n)}</span>`}).join("")+`<div class="wheel-center">🎄<small>SDC</small></div>`;
 }
 function spinAdhocWheel(names,winner,result){
  const wheel=$("adhocWheel"),btn=$("startAdhocDraw");if(!wheel){showAdhocWinner(result);return;}
