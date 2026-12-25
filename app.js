@@ -1,6 +1,6 @@
 const KEY="sdc_christmas_v1";
 const $=id=>document.getElementById(id);
-const defaultState={eventName:"SDC CHRISTMAS 2026",eventDate:"",duration:8,sound:"on",noRepeatAnim:true,noReciprocal:true,givers:[],draws:[],started:false,currentRecipientId:null,lastAnim:-1,firstRecipientId:null,drawPlan:[],activeDrawPlan:[],planStartIndex:0,planValidated:false};
+const defaultState={eventName:"SDC CHRISTMAS 2026",eventDate:"",duration:8,sound:"on",noRepeatAnim:true,noReciprocal:true,givers:[],draws:[],started:false,currentRecipientId:null,lastAnim:-1,firstRecipientId:null,drawPlan:[],activeDrawPlan:[],planStartIndex:0,planValidated:false,adhocGifts:[],adhocExtraEligible:[],adhocDraws:[],adhocStarted:false};
 let state=load();
 let cinemaTimers=[];let cinemaRunToken=0;
 const santaTypes=[{name:"Sneaky Santa",emoji:"🤫🎅",cls:"anim-sneaky"},{name:"Speedy Santa",emoji:"💨🎅",cls:"anim-speedy"},{name:"Snow Slider",emoji:"⛷️🎅",cls:"anim-slide"},{name:"Surprise Santa",emoji:"🎁🎅",cls:"anim-surprise"},{name:"Cheeky Santa",emoji:"😜🎅",cls:"anim-cheeky"},{name:"Santa Spin",emoji:"🌀🎅",cls:"anim-spin"},{name:"Chimney Santa",emoji:"🎅🏠",cls:"anim-chimney"},{name:"Flying Santa",emoji:"🛷🎅",cls:"anim-flying"},{name:"Innocent Santa",emoji:"😇🎅",cls:"anim-innocent"},{name:"Bye Bye Santa",emoji:"👋🎅",cls:"anim-bye"}];
@@ -47,8 +47,8 @@ function pick(arr){return arr[Math.floor(Math.random()*arr.length)]}
 function startFirstRecipientDraw(){
  if(state.givers.length<3||totalGifts()<3)return showToast("At least 3 participants and 3 gift units are required for a no-reciprocal closed exchange.");
  const plan=buildValidatedPlan();
- if(!plan){showToast("No valid full gift-exchange arrangement exists for these quantities. Adjust giver quantities before starting.");return}
- state.drawPlan=plan;
+ if(!plan){showToast("No valid full arrangement found. Check participant quantities and try again.");return}
+ state.drawPlan=plan;state.reciprocalRelaxed=!!plan.reciprocalRelaxed;
  // Choose the first recipient uniformly from participants (not weighted by gift quantity).
  const firstPick=pick(state.givers).id;
  const start=plan.findIndex(step=>step.recipientId===firstPick);
@@ -127,52 +127,53 @@ function pairUsed(giverId,recipientId){return state.draws.some(d=>d.giverId===gi
 function reversePairUsed(giverId,recipientId){return state.draws.some(d=>d.giverId===recipientId&&d.recipientId===giverId)}
 function shuffled(a){const x=[...a];for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]]}return x}
 function buildValidatedPlan(){
- const people=state.givers.filter(g=>g.qty>0), total=totalGifts();
+ const people=state.givers.filter(g=>g.qty>0),total=totalGifts();
  if(people.length<3||total<3||people.some(g=>g.qty>people.length-1))return null;
  const counts=Object.fromEntries(people.map(g=>[g.id,g.qty]));
- // Build a closed circular sequence. Each participant appears exactly qty times.
- // Consecutive entries are giver -> recipient; forbids self, reciprocal A-B-A,
- // and repeated directed giver/recipient pairs.
- const seq=[],remaining={...counts},edgeCounts=new Map();
- function dfs(){
-  if(seq.length===total){
-   const first=seq[0],last=seq[seq.length-1],penultimate=seq[seq.length-2];
-   if(last===first||penultimate===first)return false;
-   const closing=last+"→"+first;
-   if(edgeCounts.has(closing))return false;
-   // closing reverse must not already exist
-   if(edgeCounts.has(first+"→"+last))return false;
-   return true;
+ // First search for a cycle with no reciprocal neighbours. If impossible,
+ // retry allowing the minimum practical relaxation while still forbidding self-gifts
+ // and duplicate directed pairs.
+ function search(allowReciprocal){
+  const seq=[],remaining={...counts},edges=new Set();let nodes=0;
+  function dfs(){
+   if(++nodes>1500000)return false;
+   if(seq.length===total){
+    const first=seq[0],last=seq[seq.length-1],penultimate=seq[seq.length-2];
+    if(last===first)return false;
+    if(!allowReciprocal&&penultimate===first)return false;
+    const closing=last+"→"+first;
+    if(edges.has(closing)||(!allowReciprocal&&edges.has(first+"→"+last)))return false;
+    return true;
+   }
+   const candidates=shuffled(people.filter(g=>remaining[g.id]>0));
+   for(const g of candidates){
+    const id=g.id,prev=seq[seq.length-1],prev2=seq[seq.length-2];
+    if(prev===id)continue;
+    if(!allowReciprocal&&prev2===id)continue;
+    const edge=prev?prev+"→"+id:null;
+    if(edge&&edges.has(edge))continue;
+    if(!allowReciprocal&&edge&&edges.has(id+"→"+prev))continue;
+    seq.push(id);remaining[id]--;if(edge)edges.add(edge);
+    if(dfs())return true;
+    if(edge)edges.delete(edge);remaining[id]++;seq.pop();
+   }
+   return false;
   }
-  const candidates=shuffled(people.filter(g=>remaining[g.id]>0));
-  for(const g of candidates){
-   const id=g.id, prev=seq[seq.length-1], prev2=seq[seq.length-2];
-   if(prev===id)continue;
-   if(prev2===id)continue;
-   const edge=prev?prev+"→"+id:null;
-   if(edge&&edgeCounts.has(edge))continue;
-   if(edge&&edgeCounts.has(id+"→"+prev))continue;
-   seq.push(id);remaining[id]--;
-   if(edge)edgeCounts.set(edge,1);
-   if(dfs())return true;
-   if(edge)edgeCounts.delete(edge);
-   remaining[id]++;seq.pop();
-  }
-  return false;
+  return dfs()?seq:null;
  }
- if(!dfs())return null;
- // Validate the circular edge list and assign each giver's gift units in order.
- const usedUnit=Object.fromEntries(people.map(g=>[g.id,0]));
- const plan=[];
+ let seq=search(false),reciprocalRelaxed=false;
+ if(!seq){seq=search(true);reciprocalRelaxed=!!seq}
+ if(!seq)return null;
+ const usedUnit=Object.fromEntries(people.map(g=>[g.id,0])),plan=[];
  for(let i=0;i<seq.length;i++){
   const giverId=seq[i],recipientId=seq[(i-1+seq.length)%seq.length];
-  if(giverId===recipientId||plan.some(d=>d.giverId===recipientId&&d.recipientId===giverId)||plan.some(d=>d.giverId===giverId&&d.recipientId===recipientId))return null;
-  const unitNo=++usedUnit[giverId];
-  plan.push({giverId,recipientId,unitNo,giftNo:giftNoFor(giverId,unitNo)});
+  if(giverId===recipientId||plan.some(d=>d.giverId===giverId&&d.recipientId===recipientId))return null;
+  const unitNo=++usedUnit[giverId];plan.push({giverId,recipientId,unitNo,giftNo:giftNoFor(giverId,unitNo)});
  }
  const out=Object.fromEntries(people.map(g=>[g.id,0])),inc={...out};
  for(const d of plan){out[d.giverId]++;inc[d.recipientId]++}
  if(people.some(g=>out[g.id]!==g.qty||inc[g.id]!==g.qty))return null;
+ plan.reciprocalRelaxed=reciprocalRelaxed;
  return plan;
 }
 function validatePlan(plan){
@@ -189,7 +190,7 @@ function validatePlan(plan){
  for(let i=0;i<plan.length;i++){
   const a=plan[i],next=plan[(i+1)%plan.length];
   if(next.recipientId!==a.giverId)return false;
-  if(plan.some(x=>x.giverId===a.recipientId&&x.recipientId===a.giverId))return false;
+  // Reciprocal pairs are a soft preference; they are allowed when required by the quantities.
   if(plan.slice(i+1).some(x=>x.giverId===a.giverId&&x.recipientId===a.recipientId))return false;
  }
  const expectedGiftNos=new Set(Array.from({length:totalGifts()},(_,i)=>i+1));
@@ -292,7 +293,13 @@ function drawHistoryChainValid(requireClosed=false){
  return true;
 }
 function finishDraw(){if(!drawHistoryChainValid(true)){showToast("FINAL CHAIN VALIDATION FAILED. Results are not marked complete.");console.error("SDC FINAL CHAIN FAILURE",state.draws);return}showToast("All gift units drawn. Closed chain verified. Merry Christmas!")}
-function renderAll(){renderHome();renderGivers();renderDraw();renderResults();syncSetup()}
+// ADHOC SURPRISE DRAW — unlocks only after the main exchange reaches zero remaining.
+function adhocEligibleNames(){return [...state.givers.map(g=>g.name),...(state.adhocExtraEligible||[])].filter((n,i,a)=>n&&a.findIndex(x=>x.toLowerCase()===n.toLowerCase())===i)}
+function renderAdhoc(){const panel=$("adhocPanel");if(!panel)return;const unlocked=state.started&&remainingUnits()===0&&drawHistoryChainValid(true);panel.classList.toggle("hidden",!unlocked);if(!unlocked)return;const gifts=state.adhocGifts||[],draws=state.adhocDraws||[];$("adhocGiftCount").textContent=gifts.reduce((n,g)=>n+g.qty,0);$("adhocDrawnCount").textContent=draws.length;$("adhocRemaining").textContent=Math.max(0,gifts.reduce((n,g)=>n+g.qty,0)-draws.length);$("adhocGiftList").innerHTML=gifts.length?gifts.map((g,i)=>`<div class="pool-row"><span><b>${esc(g.donor)}</b><br><small>${g.qty} surprise gift(s)</small></span></div>`).join(""):'<p class="muted small">No adhoc gifts registered yet.</p>';$("adhocExtraList").innerHTML=(state.adhocExtraEligible||[]).map((n,i)=>`<div class="pool-row"><span>${esc(n)}</span><button data-adhoc-remove="${i}" class="secondary">Remove</button></div>`).join("");$("adhocResults").innerHTML=draws.length?'<table><thead><tr><th>DRAW</th><th>GIVER</th><th>RECIPIENT</th></tr></thead><tbody>'+draws.map((d,i)=>`<tr><td>${i+1}</td><td>${esc(d.donor)}</td><td>${esc(d.recipient)}</td></tr>`).join("")+'</tbody></table>':'<p class="muted small">Adhoc draw has not started.</p>';$("startAdhocDraw").disabled=draws.length>=gifts.reduce((n,g)=>n+g.qty,0)||!gifts.length||!adhocEligibleNames().length;panel.querySelectorAll('[data-adhoc-remove]').forEach(b=>b.onclick=()=>{if(state.adhocStarted)return showToast("Additional names are locked after adhoc draw starts.");state.adhocExtraEligible.splice(Number(b.dataset.adhocRemove),1);save()})}
+$("addAdhocGift").onclick=()=>{if(!state.started||remainingUnits()!==0||!drawHistoryChainValid(true))return showToast("Complete Exchange Gift first.");const donor=$("adhocDonor").value.trim(),qty=Math.max(1,Math.floor(Number($("adhocQty").value)||1));if(!donor)return showToast("Enter the adhoc donor name.");if(qty>30)return showToast("Maximum 30 gifts per entry.");state.adhocGifts.push({id:id(),donor,qty});$("adhocDonor").value="";save();showToast("Adhoc gift registered.")};
+$("addAdhocEligible").onclick=()=>{const name=$("adhocEligibleName").value.trim();if(!name)return showToast("Enter an additional eligible name.");if(adhocEligibleNames().some(n=>n.toLowerCase()===name.toLowerCase()))return showToast("Name is already eligible.");if(state.adhocStarted)return showToast("Eligible list is locked after adhoc draw starts.");state.adhocExtraEligible.push(name);$("adhocEligibleName").value="";save()};
+$("startAdhocDraw").onclick=()=>{const total=(state.adhocGifts||[]).reduce((n,g)=>n+g.qty,0);if(!state.started||remainingUnits()!==0||!drawHistoryChainValid(true))return showToast("Finish the main Exchange Gift first.");if(state.adhocDraws.length>=total)return showToast("All adhoc gifts have been drawn.");const gift=(()=>{let offset=state.adhocDraws.length;for(const g of state.adhocGifts){if(offset<g.qty)return g;offset-=g.qty}return null})();if(!gift)return;const eligible=adhocEligibleNames().filter(n=>n.toLowerCase()!==gift.donor.toLowerCase());if(!eligible.length)return showToast("No eligible recipient remains for this donor.");state.adhocStarted=true;const recipient=pick(eligible);state.adhocDraws.push({id:id(),donor:gift.donor,recipient,createdAt:new Date().toISOString()});save();showToast(gift.donor+" → "+recipient)};
+function renderAll(){renderHome();renderGivers();renderDraw();renderResults();renderAdhoc();syncSetup()}
 function renderHome(){$("homeGivers").textContent=state.givers.length;$("homeTotal").textContent=totalGifts();$("homeDrawn").textContent=drawnCount();$("homeRemaining").textContent=remainingUnits();const resume=$("resumeLiveDraw");resume.classList.toggle("hidden",!state.started);resume.textContent=state.draws.length?"▶ RESUME LIVE DRAW • "+drawnCount()+" DRAWN":"▶ RESUME LIVE DRAW • FIRST RECIPIENT SELECTED"}
 function renderGivers(){$("giverCount").textContent=state.givers.length;$("giftCount").textContent=totalGifts();const el=$("giverList");if(!state.givers.length){el.innerHTML='<p class="muted small">No contributors registered yet.</p>';return}el.innerHTML='<table><thead><tr><th>GIVER NO.</th><th>GIFT GIVER</th><th>GIFT NO.</th><th>QTY</th><th>ACTION</th></tr></thead><tbody>'+state.givers.map(g=>{let start=giftNoFor(g.id,1),end=giftNoFor(g.id,g.qty),range=g.qty===1?String(start).padStart(3,"0"):String(start).padStart(3,"0")+"–"+String(end).padStart(3,"0");return `<tr><td>${String(g.no).padStart(3,"0")}</td><td>${esc(g.name)}</td><td><b>${range}</b></td><td>${g.qty}</td><td><button data-edit="${g.id}">Edit</button> <button data-del="${g.id}">Remove</button></td></tr>`}).join("")+'</tbody></table>';el.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{const g=state.givers.find(x=>x.id===b.dataset.edit);if(!g)return;const n=prompt("Edit giver name:",g.name);if(n===null)return;const q=prompt("Edit gift quantity (current "+g.qty+"):",g.qty);if(q===null)return;const qty=Math.floor(Number(q));if(!n.trim()||!Number.isFinite(qty)||qty<1||qty>30)return showToast("Invalid name or quantity.");const already=state.draws.filter(d=>d.giverId===g.id).length;if(qty<already)return showToast("Quantity cannot be lower than gifts already drawn.");if(state.draws.some(d=>d.giverId===g.id||d.recipientId===g.id)&&n.trim()!==g.name)return showToast("Cannot rename a participant already shown in draw history.");if(state.started&&qty!==g.qty)return showToast("After drawing starts, keep existing gift quantities unchanged. Add a late giver as a new entry instead.");g.name=n.trim();g.qty=qty;save();showToast("Giver updated.")});el.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{const g=state.givers.find(x=>x.id===b.dataset.del);if(!g)return;if(state.draws.some(d=>d.giverId===g.id||d.recipientId===g.id))return showToast("Cannot remove a participant already in draw history.");if(state.started&&state.givers[state.givers.length-1]?.id!==g.id)return showToast("During a live draw, only the last unselected giver can be removed so gift numbers stay fixed.");if(!confirm("Remove this giver and their remaining gift units?"))return;state.givers=state.givers.filter(x=>x.id!==g.id);if(!state.started)state.givers.forEach((x,i)=>x.no=i+1);save()})}
 function renderDraw(){
@@ -334,7 +341,7 @@ $("backupJson").onclick=()=>download("sdc-christmas-backup.json",JSON.stringify(
 $("restoreJson").onclick=()=>$("restoreFile").click();
 $("restoreFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{let obj=JSON.parse(await f.text());if(!Array.isArray(obj.givers)||!Array.isArray(obj.draws))throw Error();if(!confirm("Replace current app data with this backup?"))return;state={...defaultState,...obj};save();showToast("Backup restored.")}catch(err){showToast("Invalid backup file.")}};
 function download(name,content,type){let blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
-$("adminBadge").onclick=()=>showToast("V1.9.0 admin controls are local and not password-protected.");
+$("adminBadge").onclick=()=>showToast("V1.9.1 admin controls are local and not password-protected.");
 $("exitDraw").onclick=()=>page("home");
 $("homePauseDraw").onclick=()=>{page("home");showToast(state.started?"Event paused. Progress saved — tap RESUME LIVE DRAW when ready.":"Returned to homepage.")};
 $("resumeLiveDraw").onclick=()=>page("draw");
